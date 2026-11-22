@@ -26,7 +26,11 @@ export class ReportsService {
     fromStr?: string,
     toStr?: string,
   ): Promise<DailyReportSummary> {
-    const to = toStr ? new Date(toStr) : new Date();
+    // A date-only `to` means that whole day (UTC, matching the grouping below). Parsed
+    // as-is it is midnight at the start of the day, which dropped the final day entirely.
+    const to = toStr
+      ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(toStr) ? `${toStr}T23:59:59.999Z` : toStr)
+      : new Date();
     // Default to last 14 days if from is not specified
     const from = fromStr
       ? new Date(fromStr)

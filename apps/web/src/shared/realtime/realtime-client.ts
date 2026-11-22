@@ -47,6 +47,9 @@ const defaultSocketFactory: RealtimeSocketFactory = () =>
   io(window.location.origin, {
     path: "/socket.io",
     transports: ["polling", "websocket"],
+    // socket.io-client leaves `socket.auth` undefined unless given here; the private-room
+    // path reads `auth.token`, so without this it threw before ever connecting.
+    auth: {},
     autoConnect: false,
   }) as unknown as RealtimeSocketTransport;
 

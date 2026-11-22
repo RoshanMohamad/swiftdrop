@@ -162,4 +162,38 @@ describe("Daily Operations Reports Service (FR-I7, Design Doc §3.4)", () => {
     expect(report.days[0].totalInTransit).toBe(1);
     expect(report.days[0].successRatePercent).toBe(0);
   });
+
+  it("treats a date-only 'to' as the whole day, so same-day parcels are included", async () => {
+    let range: { gte: Date; lte: Date } | undefined;
+    const mockDb = {
+      parcel: {
+        findMany: async (args: { where: { createdAt: { gte: Date; lte: Date } } }) => {
+          range = args.where.createdAt;
+          return [];
+        },
+      },
+    } as unknown as Database;
+
+    const report = await new ReportsService(mockDb).getDailyReport("2026-11-22", "2026-11-22");
+
+    expect(range?.gte.toISOString()).toBe("2026-11-22T00:00:00.000Z");
+    expect(range?.lte.toISOString()).toBe("2026-11-22T23:59:59.999Z");
+    expect(report.to).toBe("2026-11-22");
+  });
+
+  it("leaves a full timestamp 'to' untouched", async () => {
+    let upper: Date | undefined;
+    const mockDb = {
+      parcel: {
+        findMany: async (args: { where: { createdAt: { lte: Date } } }) => {
+          upper = args.where.createdAt.lte;
+          return [];
+        },
+      },
+    } as unknown as Database;
+
+    await new ReportsService(mockDb).getDailyReport("2026-11-22", "2026-11-22T10:00:00Z");
+
+    expect(upper?.toISOString()).toBe("2026-11-22T10:00:00.000Z");
+  });
 });
