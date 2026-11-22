@@ -141,7 +141,7 @@ COVER = f"""
 <p>This single document contains the four required deliverables:</p>
 <ol>
 <li>Source code repository link, with setup instructions (Section 1)</li>
-<li>Design documentation (Section 2)</li>
+<li>Design documentation (Section 2, with an addendum on implementation status, Section 2A)</li>
 <li>Test reports and coverage summary (Section 3)</li>
 <li>Contribution sheet listing each member's responsibilities (Section 4)</li>
 </ol>
@@ -153,8 +153,12 @@ COVER = f"""
 REPO_SECTION = md_to_html(read("docs/report/section1_setup.md"))
 
 
-SECTION_TITLES = [
-    ("1. Source code repository and setup", 1),
+SECTION_LIST = [
+    "1. Source code repository and setup",
+    "2. Design documentation",
+    "2A. Addendum: implementation status and deviations",
+    "3. Test reports and coverage summary",
+    "4. Contribution sheet",
 ]
 
 
@@ -204,6 +208,7 @@ def build() -> None:
     design.delete_page(39)  # the blank-name Appendix A page
     design.insert_pdf(appendix_a_page())
     parts.append(("2. Design documentation", design))
+    parts.append(("2A. Addendum: implementation status and deviations", story_pdf(md_to_html(read("docs/report/section2a_addendum.md")))))
 
     parts.append(("Divider 3", divider(3, "Test reports and coverage summary", "Results of the 22 November 2026 test run, per-workspace line coverage and the live end-to-end checks")))
     tests_html = (
@@ -229,24 +234,14 @@ def build() -> None:
         "<h1>Contents</h1><table>"
         + "".join(
             f"<tr><td>{html.escape(t)}</td><td>{starts[t] + 1}</td></tr>"
-            for t in [
-                "1. Source code repository and setup",
-                "2. Design documentation",
-                "3. Test reports and coverage summary",
-                "4. Contribution sheet",
-            ]
+            for t in SECTION_LIST
         )
         + "</table><p class='small'>Page numbers refer to this combined report. The design documentation keeps its own page numbers (1 to 40) in its footer.</p>"
     )
     final.insert_pdf(contents, start_at=1)  # right after the cover; shifts later sections by one page
 
     toc = []
-    for title in [
-        "1. Source code repository and setup",
-        "2. Design documentation",
-        "3. Test reports and coverage summary",
-        "4. Contribution sheet",
-    ]:
+    for title in SECTION_LIST:
         toc.append([1, title, starts[title] + 1])
     # keep the design report's own outline, nested under section 2
     design_offset = starts["2. Design documentation"] + 1

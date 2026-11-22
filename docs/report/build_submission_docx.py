@@ -6,7 +6,7 @@ as images, because its diagrams are vector drawings that cannot be converted to 
 (the editable source of the design is SWIFTDROP_DESIGN_DOCUMENTATION.md).
 
 Run build_submission.py first (this reads its output PDF), then:
-    python docs/report/build_submission_docx.py
+    python docs/report/build_submission_docx.py [output-path.docx]
 Needs python-docx and PyMuPDF.
 """
 from pathlib import Path
@@ -24,7 +24,8 @@ from docx.shared import Inches, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[2]
 PDF = ROOT / "output/pdf/SwiftDrop_Submission_Report.pdf"
-OUT = ROOT / "output/SwiftDrop_Submission_Report.docx"
+import sys
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "output/SwiftDrop_Submission_Report.docx"
 REPO_URL = "https://github.com/RoshanMohamad/swiftdrop"
 DESIGN_FIRST_PAGE, DESIGN_PAGES = 7, 40  # position of the design report inside the combined PDF
 
@@ -309,7 +310,7 @@ def build():
     document.add_paragraph("This single document contains the four required deliverables:")
     for item in (
         "Source code repository link, with setup instructions (Section 1)",
-        "Design documentation (Section 2)",
+        "Design documentation (Section 2, with an addendum on implementation status, Section 2A)",
         "Test reports and coverage summary (Section 3)",
         "Contribution sheet listing each member's responsibilities (Section 4)",
     ):
@@ -352,6 +353,9 @@ def build():
         p.paragraph_format.space_after = Pt(0)
         p.paragraph_format.page_break_before = True
         p.add_run().add_picture(jpeg, width=Inches(6.5))
+
+    # ---- section 2A: addendum on implementation status
+    render_markdown(document, read("docs/report/section2a_addendum.md"), text_width)
 
     # ---- section 3: tests
     tests_md = (
