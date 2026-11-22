@@ -6,8 +6,10 @@ SwiftDrop is a parcel delivery and courier management platform for Sri Lanka: cu
 
 | Deliverable | Where |
 |---|---|
+| **All four deliverables in one document** | [output/pdf/SwiftDrop_Submission_Report.pdf](output/pdf/SwiftDrop_Submission_Report.pdf) (60 pages) and the Word version [output/SwiftDrop_Submission_Report.docx](output/SwiftDrop_Submission_Report.docx). Rebuild with `python docs/report/build_submission.py` then `python docs/report/build_submission_docx.py` (PyMuPDF and python-docx) |
 | Source code and setup instructions | this repository; setup is in [Start locally](#start-locally) below, one-command stack: `docker compose up` |
 | Design documentation (PDF) | [output/pdf/SwiftDrop_Design_Report_Corrected.pdf](output/pdf/SwiftDrop_Design_Report_Corrected.pdf) (current); Markdown source: [SWIFTDROP_DESIGN_DOCUMENTATION.md](SWIFTDROP_DESIGN_DOCUMENTATION.md). `SwiftDrop_Design_Report.pdf` is the earlier version and `DOCUMENTATION_AUDIT.md` is a historical review of it. The report is a design document; where it and the code differ, `CLAUDE.md` and the code are current |
+| Design vs implementation (what differs from the report and why) | [docs/DESIGN_TRACEABILITY.md](docs/DESIGN_TRACEABILITY.md) |
 | Test reports and coverage summary | [docs/test-reports/TEST_REPORT.md](docs/test-reports/TEST_REPORT.md), [docs/test-reports/COVERAGE_SUMMARY.md](docs/test-reports/COVERAGE_SUMMARY.md), raw output in [docs/test-reports/raw/](docs/test-reports/raw/) |
 | Contribution sheet | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [docs/SwiftDrop_Contribution_Sheet.docx](docs/SwiftDrop_Contribution_Sheet.docx) |
 | Demo walkthrough | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |

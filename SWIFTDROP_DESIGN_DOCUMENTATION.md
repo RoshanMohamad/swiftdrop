@@ -10,7 +10,7 @@
 | **Submission** | Design documentation report |
 | **Date** | 29 October 2026 |
 
-Status: proposed design, reconciled on 29 October 2026 with the [corrected PDF](output/pdf/SwiftDrop_Design_Report_Corrected.pdf). No application, migration, deployment or test results exist yet. This Markdown defines product requirements; [plan.md](plan.md) defines delivery and [docs/auth.md](docs/auth.md) refines authentication contracts and explicitly labelled extensions.
+Status: this is the design as proposed and reconciled on 29 October 2026 with the [corrected PDF](output/pdf/SwiftDrop_Design_Report_Corrected.pdf). It has since been implemented. Where the built system differs from this text (route names, table names, the absence of a repository layer), see [docs/DESIGN_TRACEABILITY.md](docs/DESIGN_TRACEABILITY.md); test results are in [docs/test-reports/](docs/test-reports/TEST_REPORT.md). This Markdown defines product requirements; [plan.md](plan.md) defines delivery and [docs/auth.md](docs/auth.md) refines authentication contracts and explicitly labelled extensions.
 
 Diagrams below are editable Mermaid. The PDF's vector layout is maintained in [docs/report/build_report.py](docs/report/build_report.py); four working pages are imported from the original PDF. They express the same baseline contracts but are not identical drawings or a direct Markdown export. Update both representations when a contract changes, regenerate the PDF and run the documented consistency checks. The [historical audit](DOCUMENTATION_AUDIT.md) retains its original findings; [review notes](docs/report/REVIEW.md) record their current disposition.
 
@@ -1250,11 +1250,23 @@ There are things we would add with more time: online payments, route optimisatio
 
 ## Appendix A: Contribution Sheet
 
-Fill in names and registration numbers. The suggested areas match the module boundaries in [Section 5](#5-system-architecture), so each member owns a part they can explain during the demo.
+Each member owns one vertical slice (the same M01-M10 split as [CONTRIBUTIONS.md](CONTRIBUTIONS.md)), so everyone can explain their part during the demo.
 
 #### Table 14: Contribution sheet
 | # | Member name | Reg. no. | Main responsibility | Report sections |
 | :-: | :--- | :--- | :--- | :--- |
+| **1** | Umair | 235113U | M01 Identity and access: JWT, Google OAuth, RBAC, user administration | 2, 7.4, 9.1-9.2 |
+| **2** | Abdhullah | 234001R | M02 Merchant platform: registration and approval, API clients, merchant orders | 3.2, 7.2, 9.3 |
+| **3** | Umar Ali | 235006U | M03 Pricing strategies, zones, quotes, reports, AI assistant | 7.1, 8, 12.2 |
+| **4** | Ahamed MSN | 235005P | M04 Customer booking, parcel records, receipts | 3.1, 7.1 |
+| **5** | Shazan | 234195L | M05 Parcel lifecycle, state machine, public tracking | 4, 7.5 |
+| **6** | Noora | 234147T | M06 Dispatch, courier capacity, dispatcher console | 3.4, 7.6 |
+| **7** | Muzny | 234133X | M07 Courier job flow and offline PWA | 3.3 |
+| **8** | Roshan | 234183A | M08 Outbox relay, RabbitMQ topology, webhook delivery | 6, 7.3, 7.7 |
+| **9** | Akeel | 234012C | M09 Notification service and real-time gateway | 6, 6.6 |
+| **10** | Chamoth | 235022N | M10 Platform kernel, web foundation, DevOps | 5, 10, 11, 12.1 |
+
+--- | :--- | :--- | :--- |
 | **1** | | | Team lead, architecture, integration design | 1, 5, 13 |
 | **2** | | | Auth module: JWT, Google OAuth, RBAC | 2, 7.4, 9.1–9.2 |
 | **3** | Umar Yusuf (`UmarYusuf03`) | umarali | Pricing, zones and reports (FR-P1, FR-P2, FR-I7, FR-F5, NFR-8, FR-B2, FR-F9) | 7.1, 8, 12.2 |

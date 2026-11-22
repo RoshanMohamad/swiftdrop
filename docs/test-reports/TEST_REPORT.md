@@ -9,12 +9,12 @@ Raw output for every row is saved in [`raw/`](raw/). Numbers are copied from tha
 | `pnpm lint` and `pnpm typecheck` | clean | `raw/lint-typecheck.txt` |
 | core-api unit | 25 suites, 321 tests passed | `raw/core-api-unit.txt` |
 | core-api unit + integration, with coverage (real Postgres, RabbitMQ, MinIO) | 32 suites, 530 tests passed | `raw/integration-all.txt` |
-| web (Vitest) | 23 files, 157 tests passed | `raw/web-unit.txt` |
+| web (Vitest) | 24 files, 178 tests passed (157 in the first run; 21 added with the coverage work) | `raw/web-unit.txt`, `raw/web-unit-coverage.txt` |
 | messaging unit | 3 suites, 16 tests passed | `raw/messaging-unit.txt` |
 | outbox-relay unit / integration | 6 tests / 3 tests passed | `raw/outbox-relay-unit-coverage.txt`, `raw/outbox-relay-integration.txt` |
 | webhook-svc unit / integration | 29 tests / 6 tests passed | `raw/webhook-svc-unit-coverage.txt`, `raw/webhook-svc-integration.txt` |
-| notification-svc unit / integration | 56 tests / 6 tests passed | `raw/notification-svc-unit-coverage.txt`, `raw/notification-svc-integration.txt` |
-| ai-assistant unit | 7 tests passed | `raw/ai-assistant-unit-coverage.txt` |
+| notification-svc unit / integration | 73 tests / 8 tests passed (56 / 6 in the first run) | `raw/notification-svc-unit-coverage.txt`, `raw/notification-svc-integration.txt`, `raw/notification-svc-all-coverage.txt` |
+| ai-assistant unit | 14 tests passed (7 in the first run) | `raw/ai-assistant-unit-coverage.txt` |
 
 ### Line coverage by workspace
 
@@ -27,7 +27,7 @@ Raw output for every row is saved in [`raw/`](raw/). Numbers are copied from tha
 | ai-assistant | **81.17%** | unit project (`raw/ai-assistant-unit-coverage.txt`); was 67.56% before the HTTP/MCP app tests |
 | web | **62.46%** | `@vitest/coverage-v8` added; `raw/web-unit-coverage.txt`. 178 tests in 24 files |
 
-notification-svc and ai-assistant coverage is from the unit project alone; their integration tests add to it but were not combined into one figure.
+notification-svc is measured with its unit and integration projects together (the unit project alone gives 75.79%). ai-assistant has no integration project, so its figure is the unit project. The test counts in the table above include tests added after the first run of the day.
 
 ### Failures and instability seen in this run
 

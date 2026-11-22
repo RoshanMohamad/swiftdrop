@@ -607,16 +607,16 @@ def build_pages():
     para('Table 14 summarises the contribution areas and corresponding report sections for the ten-member team.')
     text('Table 14: Contribution sheet',style=CAP)
     table(['#','Member name','Reg. no.','Main responsibility','Report sections'],[
-    ['1','','','Team lead, architecture, integration design','1, 5, 13'],
-    ['2','','','Auth module: JWT, Google OAuth, RBAC','2, 7.4, 9.1-9.2'],
-    ['3','','','Parcels module, state machine, tracking API','4, 7.5'],
-    ['4','','','Pricing strategies, zones, quotes','7.1, 8'],
-    ['5','','','Dispatch module, courier workload','3.4, 7.6'],
-    ['6','','','Merchant API, client credentials, webhooks','3.2, 7.2, 7.7, 9.3'],
-    ['7','','','RabbitMQ, outbox relay, notification service','6'],
-    ['8','','','Frontend: customer portal, public tracking, real-time','3.1, 6.6'],
-    ['9','','','Frontend: merchant, courier PWA, admin console','3.3, 10'],
-    ['10','','','DevOps: Docker, Kubernetes, CI, testing and coverage','5.5, 11, 12']
+    ['1','Umair','235113U','M01 Identity and access: JWT, Google OAuth, RBAC, user administration','2, 7.4, 9.1-9.2'],
+    ['2','Abdhullah','234001R','M02 Merchant platform: registration and approval, API clients, merchant orders','3.2, 7.2, 9.3'],
+    ['3','Umar Ali','235006U','M03 Pricing strategies, zones, quotes, reports, AI assistant','7.1, 8, 12.2'],
+    ['4','Ahamed MSN','235005P','M04 Customer booking, parcel records, receipts','3.1, 7.1'],
+    ['5','Shazan','234195L','M05 Parcel lifecycle, state machine, public tracking','4, 7.5'],
+    ['6','Noora','234147T','M06 Dispatch, courier capacity, dispatcher console','3.4, 7.6'],
+    ['7','Muzny','234133X','M07 Courier job flow and offline PWA','3.3'],
+    ['8','Roshan','234183A','M08 Outbox relay, RabbitMQ topology, webhook delivery','6, 7.3, 7.7'],
+    ['9','Akeel','234012C','M09 Notification service and real-time gateway','6, 6.6'],
+    ['10','Chamoth','235022N','M10 Platform kernel, web foundation, DevOps','5, 10, 11, 12.1']
     ],[24,86,60,209,CW-379],9.5);end()
 
 
