@@ -51,8 +51,8 @@ No application start command applies; this repository contains documentation onl
 
 ```sh
 cd /Users/umairhassan/Desktop/ead
-/Users/umairhassan/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 docs/report/build_report.py
-/Users/umairhassan/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 docs/report/verify_report.py
+python3 docs/report/build_report.py
+python3 docs/report/verify_report.py
 git diff --check
 open output/pdf/SwiftDrop_Design_Report_Corrected.pdf
 ```

@@ -387,7 +387,7 @@ describe("PricingService.estimate (read-only, backs the AI assistant)", () => {
       widthMm: 100,
       heightMm: 100,
     });
-    expect(result.feeCents).toBe(57000); // claude.md fixture: LKR 570.00
+    expect(result.feeCents).toBe(57000); // PROJECT_RULES.md fixture: LKR 570.00
     expect(created).toBe(false);
   });
 });

@@ -27,7 +27,7 @@ PDF = ROOT / "output/pdf/SwiftDrop_Submission_Report.pdf"
 import sys
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "output/SwiftDrop_Submission_Report.docx"
 REPO_URL = "https://github.com/RoshanMohamad/swiftdrop"
-DESIGN_FIRST_PAGE, DESIGN_PAGES = 7, 40  # position of the design report inside the combined PDF
+DESIGN_FIRST_PAGE, DESIGN_PAGES = 3, 40  # position of the design report inside the combined PDF
 
 
 def read(relative: str) -> str:
@@ -307,14 +307,18 @@ def build():
     p = document.add_paragraph()
     r = p.add_run("Submission report")
     r.font.size = Pt(14)
-    document.add_paragraph("This single document contains the four required deliverables:")
+    p = document.add_paragraph()
+    r = p.add_run("Contents")
+    r.bold = True
+    r.font.size = Pt(13)
     for item in (
-        "Source code repository link, with setup instructions (Section 1)",
-        "Design documentation (Section 2, with an addendum on implementation status, Section 2A)",
-        "Test reports and coverage summary (Section 3)",
-        "Contribution sheet listing each member's responsibilities (Section 4)",
+        "1. Source code repository and setup",
+        "2. Design documentation",
+        "2A. Addendum: implementation status and deviations",
+        "3. Test report and coverage summary",
+        "4. Contribution sheet",
     ):
-        document.add_paragraph(item, style="List Number" if False else "List Bullet")
+        document.add_paragraph(item, style="List Bullet")
     p = document.add_paragraph()
     add_inline(p, "**Source code repository:** ")
     add_hyperlink(p, REPO_URL, REPO_URL)
@@ -342,6 +346,7 @@ def build():
         "numbers (1 to 40) in the page footer."
     )
     pdf = pymupdf.open(PDF)
+    assert "Appendix A" in pdf[DESIGN_FIRST_PAGE - 1 + DESIGN_PAGES - 1].get_text(), "design pages moved: update DESIGN_FIRST_PAGE"
     for n in range(DESIGN_PAGES):
         page = pdf[DESIGN_FIRST_PAGE - 1 + n]
         # drop the combined report's own footer strip so the design page appears as authored
@@ -357,25 +362,11 @@ def build():
     # ---- section 2A: addendum on implementation status
     render_markdown(document, read("docs/report/section2a_addendum.md"), text_width)
 
-    # ---- section 3: tests
-    tests_md = (
-        read("docs/test-reports/COVERAGE_SUMMARY.md").replace("# SwiftDrop: Coverage Summary", "## 3.1 Coverage summary", 1)
-        + "\n"
-        + read("docs/test-reports/TEST_REPORT.md").replace("# SwiftDrop: Test Report", "## 3.2 Full test report", 1)
-    )
-    heading = document.add_heading("3. Test reports and coverage summary", level=1)
-    heading.paragraph_format.page_break_before = True
-    render_markdown(document, tests_md, text_width, first_h1_page_break=False)
+    # ---- section 3: tests (the short test report)
+    render_markdown(document, read("docs/test-reports/TEST_REPORT.md"), text_width)
 
-    # ---- section 4: contribution sheet (landscape)
-    section = document.add_section(WD_SECTION.NEW_PAGE)
-    section.orientation = WD_ORIENT.LANDSCAPE
-    section.page_width, section.page_height = Inches(11.69), Inches(8.27)
-    section.left_margin = section.right_margin = Inches(0.6)
-    section.top_margin = section.bottom_margin = Inches(0.7)
-    add_page_number_footer(section)
-    contributions = read("CONTRIBUTIONS.md").replace("# SwiftDrop: Contribution Sheet", "# 4. Contribution sheet", 1)
-    render_markdown(document, contributions, 11.69 - 1.2, first_h1_page_break=False)
+    # ---- section 4: contribution sheet
+    render_markdown(document, read("docs/report/section4_contributions.md"), text_width)
 
     document.core_properties.title = "SwiftDrop: Submission Report"
     document.core_properties.subject = f"Source repository: {REPO_URL}"

@@ -6,15 +6,15 @@ SwiftDrop is a parcel delivery and courier management platform for Sri Lanka: cu
 
 | Deliverable | Where |
 |---|---|
-| **All four deliverables in one document** | [output/pdf/SwiftDrop_Submission_Report.pdf](output/pdf/SwiftDrop_Submission_Report.pdf) (60 pages) and the Word version [output/SwiftDrop_Submission_Report.docx](output/SwiftDrop_Submission_Report.docx). Rebuild with `python docs/report/build_submission.py` then `python docs/report/build_submission_docx.py` (PyMuPDF and python-docx) |
+| **All four deliverables in one document** | [output/pdf/SwiftDrop_Submission_Report.pdf](output/pdf/SwiftDrop_Submission_Report.pdf) (47 pages) and the Word version [output/SwiftDrop_Submission_Report.docx](output/SwiftDrop_Submission_Report.docx). Rebuild with `python docs/report/build_submission.py` then `python docs/report/build_submission_docx.py` (PyMuPDF and python-docx) |
 | Source code and setup instructions | this repository; setup is in [Start locally](#start-locally) below, one-command stack: `docker compose up` |
-| Design documentation (PDF) | [output/pdf/SwiftDrop_Design_Report_Corrected.pdf](output/pdf/SwiftDrop_Design_Report_Corrected.pdf) (current); Markdown source: [SWIFTDROP_DESIGN_DOCUMENTATION.md](SWIFTDROP_DESIGN_DOCUMENTATION.md). `SwiftDrop_Design_Report.pdf` is the earlier version and `DOCUMENTATION_AUDIT.md` is a historical review of it. The report is a design document; where it and the code differ, `CLAUDE.md` and the code are current |
+| Design documentation (PDF) | [output/pdf/SwiftDrop_Design_Report_Corrected.pdf](output/pdf/SwiftDrop_Design_Report_Corrected.pdf) (current); Markdown source: [SWIFTDROP_DESIGN_DOCUMENTATION.md](SWIFTDROP_DESIGN_DOCUMENTATION.md). `SwiftDrop_Design_Report.pdf` is the earlier version and `DOCUMENTATION_AUDIT.md` is a historical review of it. The report is a design document; where it and the code differ, `docs/DESIGN_TRACEABILITY.md` and the code are current |
 | Design vs implementation (what differs from the report and why) | [docs/DESIGN_TRACEABILITY.md](docs/DESIGN_TRACEABILITY.md) |
 | Test reports and coverage summary | [docs/test-reports/TEST_REPORT.md](docs/test-reports/TEST_REPORT.md), [docs/test-reports/COVERAGE_SUMMARY.md](docs/test-reports/COVERAGE_SUMMARY.md), raw output in [docs/test-reports/raw/](docs/test-reports/raw/) |
 | Contribution sheet | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [docs/SwiftDrop_Contribution_Sheet.docx](docs/SwiftDrop_Contribution_Sheet.docx) |
 | Demo walkthrough | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |
 
-Latest test run (2026-11-22): core-api 530 tests passing at 92.76% line coverage; web 178 tests at 62.46% line coverage; notification-svc 84.61% and ai-assistant 81.17% line coverage; relay, webhook and messaging suites passing. Messaging coverage was not measured. See [docs/test-reports/COVERAGE_SUMMARY.md](docs/test-reports/COVERAGE_SUMMARY.md).
+Latest test run (2026-11-22): core-api 532 tests passing at 92.7% line coverage; web 178 tests at 62.46% line coverage; notification-svc 84.61% and ai-assistant 81.17% line coverage; relay, webhook and messaging suites passing. Messaging coverage was not measured. See [docs/test-reports/COVERAGE_SUMMARY.md](docs/test-reports/COVERAGE_SUMMARY.md).
 
 ## Start locally
 

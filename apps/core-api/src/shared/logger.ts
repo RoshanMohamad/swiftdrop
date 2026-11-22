@@ -46,7 +46,7 @@ export const REDACT_PATHS = [
   "*.phone",
   "email",
   "*.email",
-  // CLAUDE.md: the logger redacts password, phone, address and authorization.
+  // PROJECT_RULES.md: the logger redacts password, phone, address and authorization.
   "address",
   "*.address",
   "recipientAddress",

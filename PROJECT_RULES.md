@@ -1,4 +1,4 @@
-# CLAUDE.md — SwiftDrop
+# SwiftDrop — Project Rules
 
 Parcel delivery and courier management platform for Sri Lanka. Customers book and track parcels, merchants push orders through an API, dispatchers assign couriers, and couriers update status from a mobile-first PWA.
 
@@ -128,7 +128,7 @@ There is no "return to sender" status: after the final failed attempt the parcel
   "version": 1,
   "occurredAt": "ISO-8601",
   "sequence": 4,
-  "data": { "trackingNo": "SD-…", "merchantId": "m_1042", "from": "IN_TRANSIT", "to": "OUT_FOR_DELIVERY", "note": null }
+  "data": { "trackingNo": "SD-…", "merchantId": "3f2b8c1e-5d4a-4e0b-9c1d-7a6e2f8b9d10", "from": "IN_TRANSIT", "to": "OUT_FOR_DELIVERY", "note": null }
 }
 ```
 
@@ -261,4 +261,4 @@ Don't build these unless asked:
 
 - **Relay readiness (resolved):** `/api/ready` now reports `outbox-relay` health and goes 503 `degraded` when it is down (`core-api/src/shared/relay-health.ts`; verified live on 2026-11-21).
 - **Receipts:** receipt generation on `DELIVERED` hasn't been exercised against a live MinIO yet.
-- **C-14 (partially resolved):** M08 and M09 type `merchantId` differently, one as a string and one as an integer. Don't change either side until the team picks one type. The event contract uses the public string form (`m_1042`).
+- **C-14 (resolved 22 Nov 2026):** `merchantId` is a **string holding the merchant's UUID** everywhere: events, webhook payloads, `webhook-svc`, the `merchants.id` / `parcels.merchant_id` columns and the admin webhook-deliveries filter. This is M08's choice. There is no integer form and no `m_1042` form; `m_1042` in older documents was an illustrative value. The OpenAPI document previously declared the admin filter as an integer; it now says `string`/`uuid` to match the route.

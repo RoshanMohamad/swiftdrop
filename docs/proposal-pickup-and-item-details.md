@@ -52,7 +52,7 @@ Merchants: add a default pickup address, contact name and phone to the merchant 
 
 ## Compatibility (decision 1)
 
-Making pickup fields required would break existing v1 clients, and `CLAUDE.md` says a breaking change goes to `/api/v2`.
+Making pickup fields required would break existing v1 clients, and `PROJECT_RULES.md` says a breaking change goes to `/api/v2`.
 
 - **Option A (recommended):** add the fields as optional in v1.
   - The web booking form requires them.

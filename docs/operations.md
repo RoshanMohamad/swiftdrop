@@ -108,7 +108,7 @@ set `SD_APP_ORIGIN=https://localhost` and `SD_COOKIE_SECURE=true` to browse it.
   still needs `POST /quotes` and the Idempotency-Key flow). The older in-process chat module in
   core-api (`/assistant/chat`, used by the web chat widget) is unchanged.
 - **Pricing.** `ExpressPricing` and `MerchantContractPricing` exist next to `StandardPricing`.
-  claude.md gives no formula for them, so no number is hard-coded: Express takes a multiplier
+  PROJECT_RULES.md gives no formula for them, so no number is hard-coded: Express takes a multiplier
   (basis points, ≥ 10000) from configuration and MerchantContract takes the merchant's contract rates
   from the caller. Neither is wired into booking yet; `PricingStrategyFactory` refuses to build them
   without their inputs.

@@ -13708,7 +13708,7 @@ export interface paths {
             parameters: {
                 query?: {
                     status?: "PENDING" | "SUCCESS" | "FAILED" | "SKIPPED";
-                    merchantId?: number;
+                    merchantId?: string;
                     cursor?: string;
                     limit?: number;
                 };

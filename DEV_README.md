@@ -1,6 +1,6 @@
 # SwiftDrop — Developer Onboarding & Git Workflow Guide
 
-Welcome to SwiftDrop! This document covers the required local setup, git branching conventions, and AI agent coordination protocol.
+Welcome to SwiftDrop! This document covers the required local setup, git branching conventions, and handover coordination.
 
 ---
 
@@ -36,9 +36,9 @@ Welcome to SwiftDrop! This document covers the required local setup, git branchi
 
 ---
 
-## 2. Member ID & AI Agent Identity Configuration
+## 2. Member ID & Identity Configuration
 
-Our project uses **10 vertical slices (M01 to M10)** defined in [plan.md §4](plan.md#4-team-structure-and-ownership). All handover notes, checkpoints, and coordination are tracked centrally in [handover.md](handover.md) and governed by [AGENTS.md](AGENTS.md).
+Our project uses **10 vertical slices (M01 to M10)** defined in [plan.md §4](plan.md#4-team-structure-and-ownership). All handover notes, checkpoints, and coordination are tracked centrally in [handover.md](handover.md).
 
 ### What you must do before writing code:
 1. **Identify your Member ID (M01–M10)** based on your assigned deliverable:
@@ -55,17 +55,16 @@ Our project uses **10 vertical slices (M01 to M10)** defined in [plan.md §4](pl
 
 2. **Create your dedicated branch:**
    ```bash
-   # Branch naming format: <your-name>-dev or codex/m0X/<task>
+   # Branch naming format: <your-name>-dev
    git checkout -b <your-branch-name>
    git push -u origin <your-branch-name>
    ```
 
-3. **Prompt your AI coding agent (Antigravity / Cursor / Claude Code):**
-   In the very first prompt in your AI agent session, send the following prompt:
-   > *"I am working as **Member <M0X>** (<Your Name>). My working branch is **`<your-branch-name>`**. Please register my identity in the table in `AGENTS.md`, and record all my future handover checkpoints exclusively in the `<a id=\"m0X\"></a> ## M0X` section of `handover.md`. Do not overwrite other members' sections or legacy entries."*
+3. **Register your identity and record your work:**
+   Add your Member ID, name and branch to the team registry, and record all your handover checkpoints only in your own section of `handover.md` (the `<a id="m0X"></a> ## M0X` section). Do not overwrite other members' sections or legacy entries.
 
-   **Why this is mandatory:** 
-   This prevents your AI agent from hallucinating identity or editing someone else's section in `handover.md`. The agent will maintain your personal log of implemented features, tests, and manual verification steps in your section.
+   **Why this is mandatory:**
+   It keeps each member's log of implemented features, tests and manual verification steps separate, and prevents edits to someone else's section.
 
 ---
 

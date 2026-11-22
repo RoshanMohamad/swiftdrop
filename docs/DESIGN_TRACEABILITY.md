@@ -54,11 +54,11 @@ Nothing in the design report or the code was changed to produce this file. Where
 
 The routes that match: `/auth/register|login|refresh`, `/quotes`, `/parcels`, `/parcels/{id}`, `/parcels/{id}/receipt`, `/parcels/{id}/cancel`, `/track/{trackingNumber}`, `/oauth/token`, `/merchant/register`, `/merchant/webhook`, `/merchant/orders`, `/admin/zones`, `/admin/reports/daily`, `/admin/webhook-deliveries/{id}/replay`. The Google routes (`/auth/google`, `/auth/google/callback`) are served by the API but are not in the OpenAPI document.
 
-CLAUDE.md also describes route groups named `/customer`, `/merchant`, `/courier`, `/admin`. The code uses `/dispatch` for dispatcher work and `/courier/jobs`, and has no `/customer` group.
+The design also describes route groups named `/customer`, `/merchant`, `/courier`, `/admin`. The code uses `/dispatch` for dispatcher work and `/courier/jobs`, and has no `/customer` group.
 
 ### 3.2 Table and entity names
 
-| Design / CLAUDE.md | Implemented table |
+| Design report | Implemented table |
 |---|---|
 | `parcel_status_history` | `parcel_history` |
 | `couriers` | `courier_profiles` (plus `parcel_assignments`, `courier_operations`) |
@@ -70,20 +70,19 @@ CLAUDE.md also describes route groups named `/customer`, `/merchant`, `/courier`
 
 The report marks the ERD as conceptual and selective, so this is expected growth, but the names differ.
 
-## 4. Architecture rules in CLAUDE.md that the code does not follow
+## 4. Architecture rules versus the code
 
-| Rule | What the code does |
+| Rule in the design | What the code does |
 |---|---|
-| "service -> repository (Prisma)" and "Repository: every module's data access" | There is **no repository layer**. Services take the Prisma `Database` in their constructor and query it directly (about 28 direct `this.db.parcel|merchant|user` calls). Constructor injection is real; the repository pattern is not. |
-| "Each module owns its tables. Never import another module's repository... ESLint import rules enforce this" | `eslint.config.mjs` has **no import-boundary rule**. The `parcels` table is read or written directly by `parcels`, `lifecycle`, `realtime`, `dispatch`, `receipts`, `services`, `reports` and `merchants`. |
+| "service -> repository (Prisma)" and "Repository: every module's data access" | There is **no repository layer**. Services take the Prisma `Database` in their constructor and query it directly (about 150 direct model calls across 14 modules). Constructor injection is real; the repository pattern is not. |
+| "Each module owns its tables; import boundaries are enforced" | **Now enforced by lint** (`eslint.config.mjs`, `eslint-rules/table-ownership.mjs`): a module may import another only through its `index.js` or `service.js` (the auth helpers are the one open surface), and may query only tables it owns. Ten files that already read other modules' tables (mainly the `parcels` table) are listed in the rule as known exceptions; any new cross-module table access fails `pnpm lint`. |
 | Six core modules | Fourteen module folders exist: `assistant`, `auth`, `courier`, `dispatch`, `lifecycle`, `merchants`, `parcels`, `pricing`, `realtime`, `receipts`, `reports`, `services`, `users`, `webhooks` |
-| `invalid-transition` problem type | Code uses `illegal_transition` / `ILLEGAL_TRANSITION` (already noted in the test report) |
+| `invalid-transition` problem type | Code uses `illegal_transition` / `ILLEGAL_TRANSITION` |
 
-The design report's pattern table (§8.1) lists Repository. A grader reading the code will not find it.
+The design report's pattern table (section 8.1) lists Repository; the submission report's addendum (2A.4) states that it is not implemented.
 
-## Decisions needed
+## Decisions taken and still open
 
-1. **Routes and table names:** update the report (and CLAUDE.md) to the implemented names, or rename the code. Updating the documents is far cheaper and lower risk.
-2. **Repository pattern and module boundaries:** either remove the claims from §8.1 and CLAUDE.md, or add an ESLint `no-restricted-imports` rule and accept that several modules currently break it. Do not describe it as enforced while it is not.
-3. **Regenerating the PDF:** the report is built by `docs/report/build_report.py`, which needs `reportlab` and `pymupdf`, and imports original pages from `SwiftDrop_Design_Report.pdf`. Fix section 2's stale statements and add an "Implementation status" appendix there, then re-run `verify_report.py` (its default paths still point at a macOS home directory).
-4. **Appendix A:** names and registration numbers were supplied on 22 November 2026 and added to `CONTRIBUTIONS.md`, the Word sheet, the design Markdown and `build_report.py`. The PDF in `output/pdf/` still shows the blank table until it is regenerated (decision 3).
+1. **Routes and table names:** documented here and in the report addendum rather than renamed in the code.
+2. **Module boundaries:** decided on 22 November 2026 to enforce them with lint, with the existing exceptions listed. A repository layer was not added (about 150 call sites; no behavioural benefit).
+3. **Regenerating the design PDF:** not done. It is built by `docs/report/build_report.py`, which needs `reportlab` and `pymupdf`. The addendum in the submission report carries the corrections instead.

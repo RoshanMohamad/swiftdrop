@@ -1,6 +1,6 @@
 /**
  * Read-only client for the SwiftDrop REST API. Every call is a GET and carries the caller's own
- * JWT, so the assistant can never see more than the signed-in user (claude.md, AI assistant).
+ * JWT, so the assistant can never see more than the signed-in user (PROJECT_RULES.md, AI assistant).
  */
 export class RestError extends Error {
   constructor(

@@ -4,8 +4,8 @@ Combines the four assignment deliverables in one PDF:
   1. Source code repository link and setup instructions
   2. Design documentation (the existing corrected PDF, with its Appendix A page re-rendered
      so it carries the real member names and registration numbers)
-  3. Test reports and coverage summary (docs/test-reports/*.md)
-  4. Contribution sheet (CONTRIBUTIONS.md)
+  3. Test report and coverage summary (docs/test-reports/TEST_REPORT.md)
+  4. Contribution sheet (docs/report/section4_contributions.md)
 
 Needs only PyMuPDF:  python docs/report/build_submission.py
 """
@@ -131,24 +131,25 @@ def read(relative: str) -> str:
 
 
 # ---------------------------------------------------------------- sections
-COVER = f"""
-<div style="margin-top: 150pt">
-<p class="small">Group assignment</p>
-<h1 style="font-size: 30pt; margin-bottom: 4pt">SwiftDrop</h1>
-<h2 style="font-size: 16pt; margin-top: 0">Parcel Delivery &amp; Courier Management System</h2>
-<h2 style="font-size: 13pt">Submission report</h2>
-<hr>
-<p>This single document contains the four required deliverables:</p>
-<ol>
-<li>Source code repository link, with setup instructions (Section 1)</li>
-<li>Design documentation (Section 2, with an addendum on implementation status, Section 2A)</li>
-<li>Test reports and coverage summary (Section 3)</li>
-<li>Contribution sheet listing each member's responsibilities (Section 4)</li>
-</ol>
-<p><b>Source code repository:</b><br><a href="{REPO_URL}">{REPO_URL}</a></p>
-<p><b>Team:</b> 10 members (see Section 4). <b>Date:</b> 22 November 2026.</p>
-</div>
-"""
+def cover_html(pages: dict[str, int]) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(title)}</td><td style='text-align:right'>{pages[title]}</td></tr>"
+        for title in SECTION_LIST
+    )
+    return (
+        '<div style="margin-top: 70pt">'
+        '<p class="small">Group assignment</p>'
+        '<h1 style="font-size: 30pt; margin-bottom: 4pt">SwiftDrop</h1>'
+        '<h2 style="font-size: 16pt; margin-top: 0">Parcel Delivery &amp; Courier Management System</h2>'
+        '<h2 style="font-size: 13pt">Submission report</h2><hr>'
+        f'<p><b>Source code repository:</b><br><a href="{REPO_URL}">{REPO_URL}</a></p>'
+        "<p><b>Team:</b> 10 members (see Section 4). <b>Date:</b> 22 November 2026.</p>"
+        "<h2>Contents</h2>"
+        f"<table><tr><th>Section</th><th style='text-align:right'>Page</th></tr>{rows}</table>"
+        "<p class='small'>Page numbers refer to this combined report. The design documentation keeps its own "
+        "page numbers (1 to 40) in its footer.</p></div>"
+    )
+
 
 REPO_SECTION = md_to_html(read("docs/report/section1_setup.md"))
 
@@ -157,16 +158,9 @@ SECTION_LIST = [
     "1. Source code repository and setup",
     "2. Design documentation",
     "2A. Addendum: implementation status and deviations",
-    "3. Test reports and coverage summary",
+    "3. Test report and coverage summary",
     "4. Contribution sheet",
 ]
-
-
-def divider(number: int, title: str, subtitle: str) -> pymupdf.Document:
-    return story_pdf(
-        f'<div style="margin-top: 240pt"><p class="small">Section {number}</p>'
-        f'<h1 style="font-size: 26pt">{html.escape(title)}</h1><p>{html.escape(subtitle)}</p></div>'
-    )
 
 
 def appendix_a_page() -> pymupdf.Document:
@@ -198,63 +192,43 @@ def appendix_a_page() -> pymupdf.Document:
 
 def build() -> None:
     parts: list[tuple[str, pymupdf.Document]] = []
-    parts.append(("Cover", story_pdf(COVER)))
-    parts.append(("Divider 1", divider(1, "Source code repository and setup", "Repository link, prerequisites, setup steps and demo accounts")))
-    parts.append(("1. Source code repository and setup", story_pdf(REPO_SECTION)))
-    parts.append(("Divider 2", divider(2, "Design documentation", "Use cases, ER diagram, architecture, integration design, sequence diagrams, patterns and security")))
+    parts.append((SECTION_LIST[0], story_pdf(REPO_SECTION)))
 
     design = pymupdf.open(DESIGN_PDF)
     assert len(design) == 40, f"expected the 40-page design report, found {len(design)} pages"
     design.delete_page(39)  # the blank-name Appendix A page
     design.insert_pdf(appendix_a_page())
-    parts.append(("2. Design documentation", design))
-    parts.append(("2A. Addendum: implementation status and deviations", story_pdf(md_to_html(read("docs/report/section2a_addendum.md")))))
+    parts.append((SECTION_LIST[1], design))
+    parts.append((SECTION_LIST[2], story_pdf(md_to_html(read("docs/report/section2a_addendum.md")))))
+    parts.append((SECTION_LIST[3], story_pdf(md_to_html(read("docs/test-reports/TEST_REPORT.md")))))
+    parts.append((SECTION_LIST[4], story_pdf(md_to_html(read("docs/report/section4_contributions.md")))))
 
-    parts.append(("Divider 3", divider(3, "Test reports and coverage summary", "Results of the 22 November 2026 test run, per-workspace line coverage and the live end-to-end checks")))
-    tests_html = (
-        "<h1>3. Test reports and coverage summary</h1>"
-        + md_to_html(read("docs/test-reports/COVERAGE_SUMMARY.md").replace("# SwiftDrop: Coverage Summary", "## 3.1 Coverage summary", 1))
-        + "<hr>"
-        + md_to_html(read("docs/test-reports/TEST_REPORT.md").replace("# SwiftDrop: Test Report", "## 3.2 Full test report", 1))
-    )
-    parts.append(("3. Test reports and coverage summary", story_pdf(tests_html)))
-
-    parts.append(("Divider 4", divider(4, "Contribution sheet", "Each member's responsibilities, branch and registration number")))
-    contributions = md_to_html(read("CONTRIBUTIONS.md").replace("# SwiftDrop: Contribution Sheet", "# 4. Contribution sheet", 1))
-    parts.append(("4. Contribution sheet", story_pdf(contributions, page=A4_LANDSCAPE, margins=(40, 50, 40, 50))))
-
-    # assemble, remembering where each section starts
+    # The cover (with contents) is exactly one page, so section pages are known before it is built.
     final = pymupdf.open()
-    starts: dict[str, int] = {}
+    pages: dict[str, int] = {}
     for name, doc in parts:
-        starts[name] = len(final) + 1
+        pages[name] = len(final) + 2
         final.insert_pdf(doc)
+    cover = story_pdf(cover_html(pages))
+    assert len(cover) == 1, "cover and contents must fit on one page"
+    final.insert_pdf(cover, start_at=0)
 
-    contents = story_pdf(
-        "<h1>Contents</h1><table>"
-        + "".join(
-            f"<tr><td>{html.escape(t)}</td><td>{starts[t] + 1}</td></tr>"
-            for t in SECTION_LIST
-        )
-        + "</table><p class='small'>Page numbers refer to this combined report. The design documentation keeps its own page numbers (1 to 40) in its footer.</p>"
-    )
-    final.insert_pdf(contents, start_at=1)  # right after the cover; shifts later sections by one page
-
-    toc = []
-    for title in SECTION_LIST:
-        toc.append([1, title, starts[title] + 1])
-    # keep the design report's own outline, nested under section 2
-    design_offset = starts["2. Design documentation"] + 1
+    toc = [[1, "Cover and contents", 1]] + [[1, title, pages[title]] for title in SECTION_LIST]
+    design_offset = pages[SECTION_LIST[1]]
     for level, title, page in pymupdf.open(DESIGN_PDF).get_toc():
         if page >= 1:
             toc.append([level + 1, title, page + design_offset - 1])
-    toc.insert(0, [1, "Cover and contents", 1])
-    final.set_toc(toc)
+    # keep outline entries ordered by page so every viewer accepts them
+    toc = [toc[0]] + sorted(toc[1:], key=lambda row: (row[2], row[0]))
+    toc[1][0] = 1
+    final.set_toc(_fix_levels(toc))
 
     total = len(final)
     for number, page in enumerate(final, start=1):
+        # every page must be portrait A4
+        assert abs(page.rect.width - 595.276) < 1 and abs(page.rect.height - 841.89) < 1, (number, page.rect)
         page.insert_text(
-            (54 if page.rect.width < 700 else 40, page.rect.height - 14),
+            (54, page.rect.height - 14),
             f"SwiftDrop submission report   |   page {number} of {total}",
             fontsize=7,
             fontname="helv",
@@ -263,9 +237,19 @@ def build() -> None:
     final.set_metadata({"title": "SwiftDrop: Submission Report", "subject": f"Source repository: {REPO_URL}"})
     OUT.parent.mkdir(parents=True, exist_ok=True)
     final.save(OUT, garbage=3, deflate=True)
-    print(f"wrote {OUT} ({total} pages)")
-    for name, start in starts.items():
-        print(f"  {name}: page {start + 1}")
+    print(f"wrote {OUT} ({total} pages, all A4 portrait)")
+    for name, start in pages.items():
+        print(f"  {name}: page {start}")
+
+
+def _fix_levels(toc):
+    """PDF outlines may not jump more than one level down at a time."""
+    fixed, previous = [], 0
+    for level, title, page in toc:
+        level = min(level, previous + 1)
+        fixed.append([level, title, page])
+        previous = level
+    return fixed
 
 
 if __name__ == "__main__":

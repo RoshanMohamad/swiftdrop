@@ -397,7 +397,7 @@ erDiagram
     }
 
     merchants {
-        int id PK
+        uuid id PK
         int user_id FK
         string business_name
         string br_number
@@ -420,7 +420,7 @@ erDiagram
         int id PK
         string tracking_no UK
         int customer_id FK "nullable; merchant orders may omit"
-        int merchant_id FK "null"
+        uuid merchant_id FK "null"
         int courier_id FK "null"
         string pickup_address
         string dropoff_address
@@ -441,7 +441,7 @@ erDiagram
 
     api_clients {
         int id PK
-        int merchant_id FK
+        uuid merchant_id FK
         string client_id UK
         string secret_hash
         string scopes
@@ -468,7 +468,7 @@ erDiagram
 
     webhook_deliveries {
         int id PK
-        int merchant_id FK
+        uuid merchant_id FK
         string event_id
         string event_type
         string replay_run
@@ -781,9 +781,9 @@ All events share one envelope. Consumers depend only on this contract, never on 
   "occurredAt": "2026-10-23T09:14:05Z",
   "sequence": 4,
   "data": {
-    "parcelId": "p_1042",
+    "parcelId": "9a41c7d2-6b3e-4f58-8e0a-2c5d1b7f3a64",
     "trackingNo": "SD-7KQ2M9XA-P",
-    "merchantId": "m_1042",
+    "merchantId": "3f2b8c1e-5d4a-4e0b-9c1d-7a6e2f8b9d10",
     "from": "IN_TRANSIT",
     "to": "OUT_FOR_DELIVERY"
   }
