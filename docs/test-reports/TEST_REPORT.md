@@ -23,9 +23,9 @@ Raw output for every row is saved in [`raw/`](raw/). Numbers are copied from tha
 | core-api (unit + integration; gate 80% on service/domain files) | **92.76%** (statements 91.51%, branches 85.77%, functions 91.54%) | `pnpm test:integration` |
 | outbox-relay | 100% | unit project |
 | webhook-svc | 92.26% | unit project |
-| notification-svc | 74.14% | unit project only |
-| ai-assistant | 67.56% | unit project only |
-| web | **not measured**: `@vitest/coverage-v8` is not installed | - |
+| notification-svc | **84.61%** | unit + integration combined (`raw/notification-svc-all-coverage.txt`); was 74.14% unit-only before new tests for senders, lookup clients and config |
+| ai-assistant | **81.17%** | unit project (`raw/ai-assistant-unit-coverage.txt`); was 67.56% before the HTTP/MCP app tests |
+| web | **62.46%** | `@vitest/coverage-v8` added; `raw/web-unit-coverage.txt`. 178 tests in 24 files |
 
 notification-svc and ai-assistant coverage is from the unit project alone; their integration tests add to it but were not combined into one figure.
 

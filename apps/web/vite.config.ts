@@ -15,5 +15,18 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
     maxWorkers: 1,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "text-summary"],
+      include: ["src/**/*.{ts,tsx}"],
+      // Tests, MSW mock handlers and the bootstrap file are not product code.
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/mocks/**",
+        "src/test-setup.ts",
+        "src/main.tsx",
+        "src/**/*.d.ts",
+      ],
+    },
   },
 });

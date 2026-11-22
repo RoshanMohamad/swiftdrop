@@ -12,7 +12,7 @@ SwiftDrop is a parcel delivery and courier management platform for Sri Lanka: cu
 | Contribution sheet | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [docs/SwiftDrop_Contribution_Sheet.docx](docs/SwiftDrop_Contribution_Sheet.docx) |
 | Demo walkthrough | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |
 
-Latest test run (2026-11-22): core-api 530 tests passing at 92.76% line coverage; web 157 tests; relay, webhook, notification, AI-assistant and messaging suites passing. Web and messaging coverage were not measured.
+Latest test run (2026-11-22): core-api 530 tests passing at 92.76% line coverage; web 178 tests at 62.46% line coverage; notification-svc 84.61% and ai-assistant 81.17% line coverage; relay, webhook and messaging suites passing. Messaging coverage was not measured. See [docs/test-reports/COVERAGE_SUMMARY.md](docs/test-reports/COVERAGE_SUMMARY.md).
 
 ## Start locally
 
