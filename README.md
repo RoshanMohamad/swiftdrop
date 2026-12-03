@@ -2,6 +2,10 @@
 
 SwiftDrop is a parcel delivery and courier management platform for Sri Lanka: customers book and track parcels, merchants create orders through an API and receive webhooks, dispatchers assign couriers, and couriers update status from a mobile PWA. It is a modular monolith (`apps/core-api`) plus event-driven workers (outbox relay, notification service, webhook service, AI assistant) on PostgreSQL, RabbitMQ, Redis and MinIO. Google sign-in needs private credentials (see below); live-provider acceptance, a Kubernetes cluster deploy and several peer reviews are still outstanding (see [handover.md](handover.md)).
 
+For a single-VPS deployment, see [deploy/vps/README.md](deploy/vps/README.md) and
+[.env.production.example](.env.production.example). The regular `.env.example` remains
+for local development.
+
 ## Assignment deliverables
 
 | Deliverable | Where |
