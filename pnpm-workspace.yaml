@@ -4,6 +4,9 @@ packages:
 overrides:
   decode-uri-component: 0.5.1
   '@prisma/config>effect': 3.22.1
+  cross-spawn: 7.1.0
+  engine.io: 6.6.12
+  ws: 8.23.0
 allowBuilds:
   '@prisma/engines': true
   prisma: true
