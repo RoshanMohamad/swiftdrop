@@ -28,6 +28,14 @@ const env = z
     DATABASE_URL: z.url(),
     RABBITMQ_URL: z.url().default("amqp://guest:guest@localhost:5672"),
     SMTP_URL: z.string().default("smtp://localhost:1025"),
+    SMTP_HOST: z.string().min(1).optional(),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
+    SMTP_SECURE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    SMTP_USER: z.string().min(1).optional(),
+    SMTP_PASS: z.string().min(1).optional(),
     CORE_INTERNAL_URL: z.url().default("http://127.0.0.1:3001"),
     APP_ORIGIN: z.url().default("http://localhost:5173"),
     NOTIFICATION_SVC_PORT: z.coerce
@@ -53,6 +61,13 @@ if (
 
 const logger = createLogger("notification-svc");
 const db = createDatabase(env.DATABASE_URL);
+if (Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASS))
+  throw new Error("SMTP_USER and SMTP_PASS must be configured together.");
+if (
+  env.NODE_ENV === "production" &&
+  (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS)
+)
+  throw new Error("Production requires SMTP_HOST, SMTP_USER, and SMTP_PASS.");
 const processor = new NotificationProcessor({
   store: new PrismaProgressStore(db),
   lookup: new HttpContactLookup({
@@ -60,7 +75,18 @@ const processor = new NotificationProcessor({
     signerFile: resolveWorkspacePath(env.NOTIFICATION_SIGNER_FILE),
   }),
   sender: createChannelSender({
-    EMAIL: new SmtpEmailSender(env.SMTP_URL),
+    EMAIL: new SmtpEmailSender(
+      env.SMTP_HOST
+        ? {
+            host: env.SMTP_HOST,
+            port: env.SMTP_PORT,
+            secure: env.SMTP_SECURE,
+            ...(env.SMTP_USER && env.SMTP_PASS
+              ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASS } }
+              : {}),
+          }
+        : env.SMTP_URL,
+    ),
     SMS: new MockSmsSender(logger),
   }),
   appOrigin: env.APP_ORIGIN,

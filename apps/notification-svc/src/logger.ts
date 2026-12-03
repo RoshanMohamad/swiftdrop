@@ -25,6 +25,7 @@ const REDACTED_PATHS = [
   "DATABASE_URL",
   "RABBITMQ_URL",
   "SMTP_URL",
+  "SMTP_PASS",
 ];
 
 export function createNotificationLogger(

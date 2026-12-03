@@ -57,6 +57,27 @@ export function loadConfig() {
           "SMTP_URL must use smtp or smtps.",
         )
         .default("smtp://localhost:1025"),
+      SMTP_HOST: z.preprocess(
+        (value) => (value === "" ? undefined : value),
+        z.string().min(1).optional(),
+      ),
+      SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
+      SMTP_SECURE: z
+        .enum(["true", "false"])
+        .default("false")
+        .transform((value) => value === "true"),
+      SMTP_USER: z.preprocess(
+        (value) => (value === "" ? undefined : value),
+        z.string().min(1).optional(),
+      ),
+      SMTP_PASS: z.preprocess(
+        (value) => (value === "" ? undefined : value),
+        z.string().min(1).optional(),
+      ),
+      AUTH_EMAIL_FROM: z
+        .string()
+        .email()
+        .default("no-reply@swiftdrop.test"),
       OAUTH_TRANSACTION_SECRET_FILE: z
         .string()
         .min(1)
@@ -114,6 +135,19 @@ export function loadConfig() {
           code: "custom",
           path: ["INTERNAL_PORT"],
           message: "Internal and browser-facing ports must be different.",
+        });
+      if (Boolean(value.SMTP_USER) !== Boolean(value.SMTP_PASS))
+        context.addIssue({
+          code: "custom",
+          message: "SMTP_USER and SMTP_PASS must be configured together.",
+        });
+      if (
+        value.NODE_ENV === "production" &&
+        (!value.SMTP_HOST || !value.SMTP_USER || !value.SMTP_PASS)
+      )
+        context.addIssue({
+          code: "custom",
+          message: "Production requires SMTP_HOST, SMTP_USER, and SMTP_PASS.",
         });
       const configured = [
         value.GOOGLE_CLIENT_ID,

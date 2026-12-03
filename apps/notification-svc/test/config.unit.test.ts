@@ -12,9 +12,32 @@ describe("parseNotificationConfig", () => {
     const config = parseNotificationConfig(base, root);
     expect(config.NOTIFICATION_PORT).toBe(3002);
     expect(config.SMTP_URL).toBe("smtp://localhost:1025");
+    expect(config.SMTP_PORT).toBe(1025);
+    expect(config.SMTP_SECURE).toBe(false);
     expect(config.signerMetadataFile).toBe(
       resolve(root, ".local/services/notification-svc/signer.json"),
     );
+  });
+
+  it("parses separate authenticated SMTP settings", () => {
+    const config = parseNotificationConfig(
+      {
+        ...base,
+        SMTP_HOST: "smtp.gmail.com",
+        SMTP_PORT: "587",
+        SMTP_SECURE: "false",
+        SMTP_USER: "sender@gmail.com",
+        SMTP_PASS: "app-password",
+      },
+      root,
+    );
+    expect(config).toMatchObject({
+      SMTP_HOST: "smtp.gmail.com",
+      SMTP_PORT: 587,
+      SMTP_SECURE: false,
+      SMTP_USER: "sender@gmail.com",
+      SMTP_PASS: "app-password",
+    });
   });
 
   it("accepts the deployment aliases used by Compose", () => {
@@ -74,9 +97,27 @@ describe("parseNotificationConfig", () => {
           ...base,
           NODE_ENV: "production",
           RABBITMQ_URL: "amqp://svc:secret@rabbit:5672",
+          SMTP_HOST: "smtp.gmail.com",
+          SMTP_PORT: "587",
+          SMTP_SECURE: "false",
+          SMTP_USER: "sender@gmail.com",
+          SMTP_PASS: "app-password",
         },
         root,
       ),
     ).not.toThrow();
+  });
+
+  it("requires split SMTP credentials in production", () => {
+    expect(() =>
+      parseNotificationConfig(
+        {
+          ...base,
+          NODE_ENV: "production",
+          RABBITMQ_URL: "amqp://svc:secret@rabbit:5672",
+        },
+        root,
+      ),
+    ).toThrow(/Production requires SMTP_HOST, SMTP_USER, and SMTP_PASS/);
   });
 });

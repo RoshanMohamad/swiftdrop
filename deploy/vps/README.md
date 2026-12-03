@@ -39,9 +39,10 @@ Edit `.env.production`:
   `https://<your-hostname>/api/v1/auth/google/callback`.
 - Replace every `CHANGE_ME` value. Generate distinct URL-safe passwords with
   `openssl rand -hex 32`; do not reuse values. The database, RabbitMQ, Redis, and
-  MinIO credentials must agree with the Compose configuration. Keep SMTP credentials
-  URL-encoded inside `SD_SMTP_URL`.
-- Set `SD_NOTIFICATION_FROM` to a sender address authorized by your email provider.
+  MinIO credentials must agree with the Compose configuration.
+- Set `EMAIL_FROM` to a sender address authorized by your email provider.
+- This sender is used by both authentication emails (verification, password reset,
+  staff invitations) and notification emails.
 - Set `SD_AUTH_SECRETS_DIR` to an absolute directory on the VPS.
 
 `SD_AUTH_SECRETS_DIR` must contain `private.pem`, `public-keys.json`, `csrf.key`,
@@ -99,6 +100,13 @@ live at the configured deployment path and have the `main` branch available.
 The deployment script [deploy.sh](deploy.sh) fetches `origin/main`, performs a
 fast-forward-only update, rebuilds and restarts the Compose stack, and checks the
 production readiness endpoint.
+
+For Gmail SMTP, enable 2-Step Verification and create an app password. Set
+`SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER` to
+the Gmail address, and `SMTP_PASS` to the app password (remove the display spaces).
+Set `EMAIL_FROM` to that Gmail account or another sender authorized by the
+provider. Port 587 uses STARTTLS. Keep the app password only in the private
+`.env.production`; never put it in GitHub variables, workflow files, or source code.
 
 The production override switches services to production mode, requires dedicated
 credentials, enables secure cookies, protects Redis, persists RabbitMQ, checks that

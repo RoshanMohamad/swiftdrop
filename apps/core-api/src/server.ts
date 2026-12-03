@@ -44,7 +44,19 @@ const { app, service } = createApp({
   redis,
   config,
   tokens,
-  mailer: createAuthMailer(config.SMTP_URL),
+  mailer: createAuthMailer(
+    config.SMTP_HOST
+      ? {
+          host: config.SMTP_HOST,
+          port: config.SMTP_PORT,
+          secure: config.SMTP_SECURE,
+          ...(config.SMTP_USER && config.SMTP_PASS
+            ? { auth: { user: config.SMTP_USER, pass: config.SMTP_PASS } }
+            : {}),
+        }
+      : config.SMTP_URL,
+    `SwiftDrop <${config.AUTH_EMAIL_FROM}>`,
+  ),
   logger,
   workerState: readinessState,
   receipts: new ReceiptService(db, config),

@@ -20,6 +20,23 @@ const environmentSchema = z
         "SMTP_URL must use smtp:// or smtps://.",
       )
       .default("smtp://localhost:1025"),
+    SMTP_HOST: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(1).optional(),
+    ),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
+    SMTP_SECURE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    SMTP_USER: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(1).optional(),
+    ),
+    SMTP_PASS: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(1).optional(),
+    ),
     NOTIFICATION_PORT: z.coerce.number().int().min(1).max(65535).default(3002),
     NOTIFICATION_HOST: z.string().min(1).default("127.0.0.1"),
     NOTIFICATION_READINESS_TIMEOUT_MS: z.coerce
@@ -36,6 +53,23 @@ const environmentSchema = z
       .default(".local/services/notification-svc/signer.json"),
   })
   .superRefine((value, context) => {
+    if (Boolean(value.SMTP_USER) !== Boolean(value.SMTP_PASS)) {
+      context.addIssue({
+        code: "custom",
+        path: ["SMTP_USER"],
+        message: "SMTP_USER and SMTP_PASS must be configured together.",
+      });
+    }
+    if (
+      value.NODE_ENV === "production" &&
+      (!value.SMTP_HOST || !value.SMTP_USER || !value.SMTP_PASS)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["SMTP_HOST"],
+        message: "Production requires SMTP_HOST, SMTP_USER, and SMTP_PASS.",
+      });
+    }
     if (
       value.NODE_ENV === "production" &&
       value.RABBITMQ_URL === "amqp://guest:guest@localhost:5672"

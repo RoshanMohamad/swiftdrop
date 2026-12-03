@@ -19,7 +19,12 @@ x-production-core-env: &production-core-env
   DATABASE_URL: postgresql://swiftdrop:${SD_POSTGRES_PASSWORD:?Set SD_POSTGRES_PASSWORD}@postgres:5432/swiftdrop
   REDIS_URL: redis://:${SD_REDIS_PASSWORD:?Set SD_REDIS_PASSWORD}@redis:6379
   RABBITMQ_URL: amqp://${SD_RABBITMQ_USER:?Set SD_RABBITMQ_USER}:${SD_RABBITMQ_PASSWORD:?Set SD_RABBITMQ_PASSWORD}@rabbitmq:5672
-  SMTP_URL: ${SD_SMTP_URL:?Set SD_SMTP_URL to your SMTP relay}
+  SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST to your SMTP server}
+  SMTP_PORT: ${SMTP_PORT:?Set SMTP_PORT}
+  SMTP_SECURE: ${SMTP_SECURE:?Set SMTP_SECURE to true or false}
+  SMTP_USER: ${SMTP_USER:?Set SMTP_USER}
+  SMTP_PASS: ${SMTP_PASS:?Set SMTP_PASS}
+  AUTH_EMAIL_FROM: ${EMAIL_FROM:?Set EMAIL_FROM to an authorized sender}
   MINIO_ENDPOINT: http://minio:9000
   MINIO_ACCESS_KEY: ${SD_MINIO_ACCESS_KEY:?Set SD_MINIO_ACCESS_KEY}
   MINIO_SECRET_KEY: ${SD_MINIO_SECRET_KEY:?Set SD_MINIO_SECRET_KEY}
@@ -136,11 +141,15 @@ services:
   notification-svc:
     environment:
       <<: *production-worker-env
-      SMTP_URL: ${SD_SMTP_URL:?Set SD_SMTP_URL}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST to your SMTP server}
+      SMTP_PORT: ${SMTP_PORT:?Set SMTP_PORT}
+      SMTP_SECURE: ${SMTP_SECURE:?Set SMTP_SECURE to true or false}
+      SMTP_USER: ${SMTP_USER:?Set SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS:?Set SMTP_PASS}
       APP_ORIGIN: ${SD_APP_ORIGIN:?Set SD_APP_ORIGIN}
       NOTIFICATION_HOST: 0.0.0.0
       NOTIFICATION_SVC_PORT: 3103
-      NOTIFICATION_FROM: ${SD_NOTIFICATION_FROM:?Set SD_NOTIFICATION_FROM}
+      NOTIFICATION_FROM: ${EMAIL_FROM:?Set EMAIL_FROM to an authorized sender}
       CORE_INTERNAL_URL: http://core-api:3001
       NOTIFICATION_SIGNER_FILE: /app/.local/services/notification-svc/signer.json
     restart: unless-stopped
