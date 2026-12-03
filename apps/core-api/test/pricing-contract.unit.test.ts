@@ -10,7 +10,7 @@ import {
 } from "../src/modules/pricing/strategy.js";
 import { HttpError } from "../src/shared/problem.js";
 
-// Worked example from claude.md: Colombo -> Kandy, small parcel, 2 kg = 45000 + 12000 cents.
+// Worked example from PROJECT_RULES.md: Colombo -> Kandy, small parcel, 2 kg = 45000 + 12000 cents.
 const colomboKandy: PricingRuleSnapshot = {
   id: 1,
   originZoneId: 1,

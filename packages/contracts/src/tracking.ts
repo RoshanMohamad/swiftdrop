@@ -1,5 +1,5 @@
 /**
- * The tracking number format (claude.md, Data rules): `SD-` + 8 random characters from an
+ * The tracking number format (PROJECT_RULES.md, Data rules): `SD-` + 8 random characters from an
  * unambiguous alphabet + `-` + 1 check character, for example `SD-7KQ2M9XA-P`.
  *
  * The alphabet leaves out 0, 1, I, L and O so a number read aloud, handwritten or typed from a

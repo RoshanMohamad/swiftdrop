@@ -3,6 +3,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+!.env.production.example
 dist/
 build/
 .next/
@@ -18,5 +19,6 @@ packages/db/src/generated/
 # Local M01 sprint planning
 /m01.md
 
-# Local-only agent rules (kept out of the shared repo)
+# Local-only team notes (kept out of the shared repo)
+TEAM_NOTES.md
 AGENTS.md

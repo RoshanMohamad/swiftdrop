@@ -9,7 +9,7 @@ import {
 } from "@swiftdrop/contracts";
 import { generateTrackingNumber } from "../src/modules/parcels/tracking.js";
 
-describe("tracking number format (claude.md: SD- + 8 characters + check character)", () => {
+describe("tracking number format (PROJECT_RULES.md: SD- + 8 characters + check character)", () => {
   it("builds SD-XXXXXXXX-C from an 8 character body", () => {
     const number = formatTrackingNumber("7KQ2M9XA");
     expect(number).toBe("SD-7KQ2M9XA-Y");

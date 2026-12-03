@@ -15,99 +15,165 @@ interface Tile {
   to: string;
   title: string;
   icon: IconName;
-  desc?: string;
+  desc: string;
+}
+interface TileGroup {
+  title: string;
+  tiles: Tile[];
+}
+interface RoleCopy {
+  lead: string;
+  cta?: { to: string; label: string; icon: IconName };
+  groups: TileGroup[];
 }
 
-const TILES: Partial<Record<Role, Tile[]>> = {
-  CUSTOMER: [
-    {
-      to: "/parcels/new",
-      title: "Book a delivery",
-      icon: "box",
-      desc: "Create a new delivery request in a few steps.",
-    },
-    {
-      to: "/parcels",
-      title: "Booking history",
-      icon: "list",
-      desc: "View and track all your deliveries.",
-    },
-  ],
-  MERCHANT: [
-    {
-      to: "/merchant/orders",
-      title: "Orders",
-      icon: "box",
-      desc: "Review and track your merchant orders.",
-    },
-    {
-      to: "/merchant/clients",
-      title: "Manage API clients",
-      icon: "key",
-      desc: "Create and rotate API credentials.",
-    },
-    {
-      to: "/merchant/webhook",
-      title: "Webhook settings",
-      icon: "webhook",
-      desc: "Set your endpoint and signing secret.",
-    },
-    {
-      to: "/merchant/webhook-deliveries",
-      title: "Webhook delivery history",
-      icon: "link",
-      desc: "See every delivery attempt and its result.",
-    },
-  ],
-  ADMIN: [
-    {
-      to: "/admin/users",
-      title: "Users",
-      icon: "users",
-      desc: "Manage accounts, roles and access.",
-    },
-    {
-      to: "/admin/merchants",
-      title: "Merchant applications",
-      icon: "store",
-      desc: "Review and approve new merchants.",
-    },
-    {
-      to: "/admin/zones",
-      title: "Service districts",
-      icon: "pin",
-      desc: "Manage delivery zones.",
-    },
-    {
-      to: "/admin/pricing",
-      title: "Pricing",
-      icon: "tag",
-      desc: "Edit fees by zone and size.",
-    },
-    {
-      to: "/admin/reports",
-      title: "Operations Reports",
-      icon: "chart",
-      desc: "Volumes, delivery rates and KPIs.",
-    },
-    {
-      to: "/admin/webhooks",
-      title: "Webhook deliveries",
-      icon: "link",
-      desc: "Monitor and replay failed webhooks.",
-    },
-  ],
-  DISPATCHER: [
-    {
-      to: "/admin/reports",
-      title: "Operations Reports",
-      icon: "chart",
-      desc: "Volumes, delivery rates and KPIs.",
-    },
-  ],
+const ROLE_COPY: Partial<Record<Role, RoleCopy>> = {
+  CUSTOMER: {
+    lead: "Send something new, or check on a parcel that’s already on its way.",
+    cta: { to: "/parcels/new", label: "Book a delivery", icon: "plus" },
+    groups: [
+      {
+        title: "Deliveries",
+        tiles: [
+          {
+            to: "/parcels/new",
+            title: "Book a delivery",
+            icon: "box",
+            desc: "Create a new delivery request in a few steps.",
+          },
+          {
+            to: "/parcels",
+            title: "Booking history",
+            icon: "list",
+            desc: "View and track all your deliveries.",
+          },
+        ],
+      },
+    ],
+  },
+  MERCHANT: {
+    lead: "Keep orders moving and your store’s integration healthy.",
+    cta: { to: "/merchant/orders", label: "View orders", icon: "box" },
+    groups: [
+      {
+        title: "Orders",
+        tiles: [
+          {
+            to: "/merchant/orders",
+            title: "Orders",
+            icon: "box",
+            desc: "Review and track your merchant orders.",
+          },
+        ],
+      },
+      {
+        title: "Integration",
+        tiles: [
+          {
+            to: "/merchant/clients",
+            title: "API clients",
+            icon: "key",
+            desc: "Create and rotate API credentials.",
+          },
+          {
+            to: "/merchant/webhook",
+            title: "Webhook settings",
+            icon: "webhook",
+            desc: "Set your endpoint and signing secret.",
+          },
+          {
+            to: "/merchant/webhook-deliveries",
+            title: "Webhook delivery history",
+            icon: "link",
+            desc: "See every delivery attempt and its result.",
+          },
+        ],
+      },
+    ],
+  },
+  ADMIN: {
+    lead: "Oversee accounts, pricing and day-to-day delivery operations.",
+    cta: { to: "/admin/reports", label: "Open reports", icon: "chart" },
+    groups: [
+      {
+        title: "People",
+        tiles: [
+          {
+            to: "/admin/users",
+            title: "Users",
+            icon: "users",
+            desc: "Manage accounts, roles and access.",
+          },
+          {
+            to: "/admin/merchants",
+            title: "Merchant applications",
+            icon: "store",
+            desc: "Review and approve new merchants.",
+          },
+        ],
+      },
+      {
+        title: "Network & pricing",
+        tiles: [
+          {
+            to: "/admin/zones",
+            title: "Service districts",
+            icon: "pin",
+            desc: "Manage delivery zones.",
+          },
+          {
+            to: "/admin/pricing",
+            title: "Pricing",
+            icon: "tag",
+            desc: "Edit fees by zone and size.",
+          },
+        ],
+      },
+      {
+        title: "Operations",
+        tiles: [
+          {
+            to: "/admin/reports",
+            title: "Operations reports",
+            icon: "chart",
+            desc: "Volumes, delivery rates and KPIs.",
+          },
+          {
+            to: "/admin/webhooks",
+            title: "Webhook deliveries",
+            icon: "link",
+            desc: "Monitor and replay failed webhooks.",
+          },
+        ],
+      },
+    ],
+  },
+  DISPATCHER: {
+    lead: "Keep an eye on today’s operations.",
+    groups: [
+      {
+        title: "Operations",
+        tiles: [
+          {
+            to: "/admin/reports",
+            title: "Operations reports",
+            icon: "chart",
+            desc: "Volumes, delivery rates and KPIs.",
+          },
+        ],
+      },
+    ],
+  },
 };
 
-/** Decorative delivery-van scene for the customer dashboard. */
+function greeting(date = new Date()) {
+  const hour = date.getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+/** Decorative delivery-van scene shown in the dashboard banner. */
 function DashArt() {
   return (
     <svg
@@ -165,7 +231,14 @@ export function Account() {
   const [notice, setNotice] = useState("");
   const [resending, setResending] = useState(false);
   const user = state.user;
-  const tiles = (user && TILES[user.role as Role]) ?? [];
+  const role = user?.role as Role | undefined;
+  const copy = (role && ROLE_COPY[role]) ?? { lead: "", groups: [] };
+  const firstName = user?.fullName?.trim().split(/\s+/)[0];
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
   async function resend() {
     if (!user || resending) return;
@@ -194,138 +267,186 @@ export function Account() {
   }
 
   return (
-    <section className="account dash dash-customer">
-      <div className="dash-main">
-        <div className="dash-hero">
-          <span className="eyebrow">Your workspace</span>
-          <h1>Hello, {user?.fullName}.</h1>
-          <p>
-            You’re signed in as{" "}
-            <strong className="role-pill">{user?.role.toLowerCase()}</strong>.
-          </p>
+    <section
+      className={`account dash dash-${role?.toLowerCase() ?? "guest"}`}
+      aria-labelledby="dash-title"
+    >
+      {/* 1. Banner: who you are, what this space is for, the main next step */}
+      <header className="dash-banner">
+        <div className="dash-banner-text">
+          <span className="eyebrow">{today}</span>
+          <h1 id="dash-title">
+            {greeting()}
+            {firstName ? `, ${firstName}` : ""}.
+          </h1>
+          {copy.lead && <p className="dash-lead">{copy.lead}</p>}
+          {copy.cta && (
+            <Link to={copy.cta.to} className="button-link primary dash-cta">
+              <Icon name={copy.cta.icon} />
+              {copy.cta.label}
+            </Link>
+          )}
         </div>
+        <DashArt />
+      </header>
 
-        <section className="dash-profile" aria-label="Your profile">
-          <div className="dash-avatar" aria-hidden="true">
-            {initials(user?.fullName, user?.email)}
-            {user?.emailVerified && (
-              <span className="dash-avatar-check">
-                <Icon name="check-circle" />
-              </span>
-            )}
+      {/* Only shown when there is something to act on */}
+      {user && !user.emailVerified && (
+        <div className="dash-notice dash-notice-warn" role="note">
+          <Icon name="info" />
+          <div className="dash-notice-body">
+            <strong>Verify your email address</strong>
+            <p>
+              Verification confirms you own {user.email}. It doesn’t block
+              sign-in or account access.
+            </p>
           </div>
-          <dl>
-            <div>
-              <dt>
-                <span className="dash-profile-icon">
-                  <Icon name="mail" />
-                </span>
-                Email address
-              </dt>
-              <dd>{user?.email}</dd>
-            </div>
-            <div>
-              <dt>
-                <span className="dash-profile-icon">
-                  <Icon name="phone" />
-                </span>
-                Phone
-              </dt>
-              <dd>{user?.phone}</dd>
-            </div>
-          </dl>
-        </section>
-
-        {user?.role === "CUSTOMER" ? (
-          <div
-            className={
-              user.emailVerified
-                ? "dash-notice"
-                : "dash-notice dash-notice-warn"
-            }
-          >
-            <Icon name={user.emailVerified ? "check-circle" : "info"} />
-            <div>
-              Email status:{" "}
-              <strong>
-                {user.emailVerified ? "Verified" : "Not verified"}
-              </strong>
-              {!user.emailVerified && (
-                <>
-                  <p>
-                    Verification helps confirm mailbox ownership. It does not
-                    block sign-in or account access.
-                  </p>
-                  <button
-                    className="secondary compact"
-                    disabled={resending}
-                    onClick={() => void resend()}
-                  >
-                    {resending ? "Sending…" : "Resend verification email"}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="dash-notice">
-            <Icon name="info" />
-            <div>
-              {tiles.length > 0
-                ? "Your role is recognised. Pick a task below to get started."
-                : "Your role is recognised. Operational and onboarding screens arrive in later phases."}
-            </div>
-          </div>
-        )}
-
-        {tiles.length > 0 && (
-          <nav aria-label="Quick actions" className="dash-grid">
-            {tiles.map((tile) => (
-              <Link key={tile.to} to={tile.to} className="dash-tile">
-                <span className="dash-tile-icon">
-                  <Icon name={tile.icon} />
-                </span>
-                {tile.desc ? (
-                  <span className="dash-tile-text">
-                    <strong>{tile.title}</strong>
-                    <small>{tile.desc}</small>
-                  </span>
-                ) : (
-                  tile.title
-                )}
-                {tile.desc && (
-                  <span className="dash-tile-go">
-                    <Icon name="arrow-right" />
-                  </span>
-                )}
-              </Link>
-            ))}
-          </nav>
-        )}
-
-        <div className="dash-footer">
           <button
+            type="button"
             className="secondary compact"
-            disabled={pending}
-            onClick={() => void check()}
+            disabled={resending}
+            onClick={() => void resend()}
           >
-            <Icon name="refresh" />
-            {pending ? "Checking…" : "Check session"}
+            {resending ? "Sending…" : "Resend email"}
           </button>
-          <Link to="/profile" className="dash-link">
-            <Icon name="user" />
-            Edit profile
-          </Link>
-          <Link to="/settings/security" className="dash-link">
-            <Icon name="shield" />
-            Security settings
-          </Link>
         </div>
-        <p role="status" aria-live="polite" className="dash-status">
-          {notice}
-        </p>
+      )}
+
+      <div className="dash-body">
+        {/* 2. Main column: tasks, grouped by area */}
+        <div className="dash-main">
+          {copy.groups.length > 0 ? (
+            copy.groups.map((group) => (
+              <section
+                key={group.title}
+                className="dash-group"
+                aria-labelledby={`dash-group-${group.title}`}
+              >
+                <div className="section-head">
+                  <h2 id={`dash-group-${group.title}`}>{group.title}</h2>
+                  <span className="count-pill">{group.tiles.length}</span>
+                </div>
+                <nav aria-label={group.title} className="dash-grid">
+                  {group.tiles.map((tile) => (
+                    <Link
+                      key={`${group.title}-${tile.to}`}
+                      to={tile.to}
+                      className="dash-tile"
+                    >
+                      <span className="dash-tile-icon">
+                        <Icon name={tile.icon} />
+                      </span>
+                      <span className="dash-tile-text">
+                        <strong>{tile.title}</strong>
+                        <small>{tile.desc}</small>
+                      </span>
+                      <span className="dash-tile-go">
+                        <Icon name="arrow-right" />
+                      </span>
+                    </Link>
+                  ))}
+                </nav>
+              </section>
+            ))
+          ) : (
+            <div className="dash-notice">
+              <Icon name="info" />
+              <div className="dash-notice-body">
+                Your role is recognised. Operational and onboarding screens
+                arrive in later phases.
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 3. Side column: identity and account housekeeping */}
+        <aside className="dash-side" aria-label="Your account">
+          <section className="dash-card dash-profile" aria-label="Your profile">
+            <div className="dash-profile-top">
+              <div className="dash-avatar" aria-hidden="true">
+                {initials(user?.fullName, user?.email)}
+                {user?.emailVerified && (
+                  <span className="dash-avatar-check">
+                    <Icon name="check-circle" />
+                  </span>
+                )}
+              </div>
+              <div className="dash-profile-id">
+                <strong>{user?.fullName}</strong>
+                <span className="role-pill">{user?.role.toLowerCase()}</span>
+              </div>
+            </div>
+            <dl>
+              <div>
+                <dt>
+                  <Icon name="mail" />
+                  Email
+                </dt>
+                <dd>
+                  {user?.email}
+                  <span
+                    className={
+                      user?.emailVerified
+                        ? "verify-pill verified"
+                        : "verify-pill"
+                    }
+                  >
+                    {user?.emailVerified ? "Verified" : "Not verified"}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Icon name="phone" />
+                  Phone
+                </dt>
+                <dd>{user?.phone || "Not added"}</dd>
+              </div>
+            </dl>
+            <Link
+              to="/profile"
+              className="button-link secondary dash-card-action"
+            >
+              <Icon name="user" />
+              Edit profile
+            </Link>
+          </section>
+
+          <section className="dash-card" aria-labelledby="dash-security-title">
+            <h2 id="dash-security-title">
+              <Icon name="shield" />
+              Account &amp; security
+            </h2>
+            <ul className="dash-links">
+              <li>
+                <Link to="/settings/security">
+                  <span>
+                    <strong>Security settings</strong>
+                    <small>Password, two-step sign-in and devices</small>
+                  </span>
+                  <Icon name="arrow-right" />
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => void check()}
+                >
+                  <span>
+                    <strong>{pending ? "Checking…" : "Check session"}</strong>
+                    <small>Confirm this browser is still signed in</small>
+                  </span>
+                  <Icon name="refresh" />
+                </button>
+              </li>
+            </ul>
+            <p role="status" aria-live="polite" className="dash-status">
+              {notice}
+            </p>
+          </section>
+        </aside>
       </div>
-      <DashArt />
     </section>
   );
 }

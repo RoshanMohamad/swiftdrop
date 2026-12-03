@@ -1,6 +1,6 @@
 /**
  * Probes the outbox-relay's own /readyz. A stopped relay silently stops every event, so
- * core-api readiness must reflect it (claude.md, known open issue "Relay readiness").
+ * core-api readiness must reflect it (PROJECT_RULES.md, known open issue "Relay readiness").
  * When no URL is configured the probe is skipped and reported as such, never as healthy.
  */
 export type RelayStatus = "ready" | "unreachable" | "not-ready" | "not-configured";

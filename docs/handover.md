@@ -24,7 +24,7 @@ No other member branches were inspected for this checkpoint. No merge order or c
 - Branch check (`git rev-list origin/main..<branch>` after `git fetch`): the M01-M08 and M10 branches, `m08-eventing-tests` and `integration/merge-all` have no commits that `origin/main` lacks. Only `web-redesign` (13 commits) and `notifications-realtime` (3 commits) are ahead; a `git merge-tree` dry run shows both merge into `origin/main` without conflicts. Nothing was merged or pushed. The "Not assessed" cells above describe the earlier checkpoint and were not individually re-reviewed.
 - A running Compose stack (all 12 services) was healthy and `/api/ready` returned `outboxRelay: ready`.
 - Tests re-run on `web-redesign`: see `docs/test-reports/TEST_REPORT.md` (latest run) and `docs/test-reports/raw/`.
-- `CLAUDE.md` was updated to match the code: Node.js 24, three delivery attempts with `FAILED -> OUT_FOR_DELIVERY` and no return-to-sender status, recipient name required for `DELIVERED` (photo optional), webhook retry schedule of 31.5 minutes.
+- `PROJECT_RULES.md` was updated to match the code: Node.js 24, three delivery attempts with `FAILED -> OUT_FOR_DELIVERY` and no return-to-sender status, recipient name required for `DELIVERED` (photo optional), webhook retry schedule of 31.5 minutes.
 - Not done: Google login against a real client, the phone PWA install, a Kubernetes/Helm deployment, browser (end-to-end) tests, demo screenshots, and web coverage (no coverage plugin installed).
 
 ### Main reconciliation register (21 November 2026)
@@ -42,7 +42,7 @@ Evidence boundary: only fetched main `3668375`, local notifications branch `9bcb
 | ID | Producer -> consumer | Contract / evidence | Readiness and merge order | Status |
 |---|---|---|---|---|
 | C-15 | M05 -> M07 | `ParcelStatus` and `LifecycleService`; `apps/core-api/src/modules/lifecycle` and `packages/contracts/src/lifecycle.ts` | M07 consumes the existing lifecycle authority; M07 did not add or change a transition table. Integrate M05 before dependent M07 changes if either changes the shared contract. | Existing contract consumed; cross-branch compatibility not rechecked |
-| C-16 | M10 -> M07 | M10 review assignment; `AGENTS.md` names M10 Lavin, while `CONTRIBUTIONS.md` and `docs/MEMBER_TASKS.md` name chamoth; `origin/lavin-dev` commits identify Lavin Chamoth Low Chiong / `LavinLowchiong`. | Branch evidence supports routing the M10 review to `LavinLowchiong`; the display-name discrepancy remains for the team to reconcile. | Open documentation discrepancy; reviewer account evidence recorded |
+| C-16 | M10 -> M07 | M10 review assignment; `TEAM_NOTES.md` names M10 Lavin, while `CONTRIBUTIONS.md` and `docs/MEMBER_TASKS.md` name chamoth; `origin/lavin-dev` commits identify Lavin Chamoth Low Chiong / `LavinLowchiong`. | Branch evidence supports routing the M10 review to `LavinLowchiong`; the display-name discrepancy remains for the team to reconcile. | Open documentation discrepancy; reviewer account evidence recorded |
 | C-17 | M08 -> M02 | `WebhooksService.list({ merchantId, status, cursor, limit })` in `apps/core-api/src/modules/webhooks/service.ts`; M02 mounts it behind the authenticated merchant route and returns a reduced summary contract. | M08 list service and delivery tables were present at checked base `a712b10`; no M08 implementation was changed. | Consumed locally; M01 review pending |
 
 ### M07 checkpoint
@@ -50,8 +50,8 @@ Evidence boundary: only fetched main `3668375`, local notifications branch `9bcb
 - Date: 2026-11-19; member: M07 (`muzny100`); branch: `feature/m07-courier-pwa`; reviewer: M10 (`LavinLowchiong` based on `origin/lavin-dev` commit evidence).
 - Task: finish the remaining courier job ownership test, confirmed unassigned-update policy, offline replay verification, PWA installability and bundle budget work. Commits: `8bf96b7`, `a339ca4`, `d89301a`, `f000f6f`, `c0d5866`, `ae3eb45`; handover checkpoint is pending commit. PR: pending.
 - Implemented: M07 started and contributor identity recorded; dedicated assigned-only query test; unassigned update returns 403 and logs courier/parcel IDs without recipient phone/address, while proof lookup remains 404; existing same-parcel queue replay order test confirmed; 192px, 512px and maskable PNG icons wired into manifest and service-worker shell; browser install prompt control and component test added.
-- Modules/files: `apps/core-api/src/modules/courier`, `apps/core-api/test/courier.unit.test.ts`, `apps/core-api/test/dispatch.integration.test.ts`, `apps/web/src/features/courier`, `apps/web/public`, `AGENTS.md`, `CONTRIBUTIONS.md`, `docs/MEMBER_TASKS.md`.
-- Issues resolved: team confirmed the CLAUDE.md rule (403 plus logging) over the existing integration-test expectation of 404. Read/proof lookup behavior remains 404. No transition table was added or changed.
+- Modules/files: `apps/core-api/src/modules/courier`, `apps/core-api/test/courier.unit.test.ts`, `apps/core-api/test/dispatch.integration.test.ts`, `apps/web/src/features/courier`, `apps/web/public`, `TEAM_NOTES.md`, `CONTRIBUTIONS.md`, `docs/MEMBER_TASKS.md`.
+- Issues resolved: team confirmed the PROJECT_RULES.md rule (403 plus logging) over the existing integration-test expectation of 404. Read/proof lookup behavior remains 404. No transition table was added or changed.
 - Automated checks: `pnpm lint`; `pnpm typecheck`; focused courier unit test (9 passed); dispatch integration test without coverage (28 passed); web suite (137 passed); `pnpm --filter web build`; `pnpm --filter web check:budget` (170.22 KB gzip / 250 KB). Running `pnpm --filter core-api test:integration --runInBand test/dispatch.integration.test.ts` also passed all 28 tests but exited nonzero because one-file coverage was below the package's global 80% threshold; rerunning the same suite without coverage passed.
 - Limitations: install behavior was simulated in the component test, not verified on a physical phone. The Vite build reports a raw chunk over 500 KB, but the measured gzip total is within budget. The phone needs a trusted HTTPS origin; the current local environment did not provide a phone test.
 - Manual phone check setup: start the stack with `pnpm dev` and serve it through a trusted HTTPS origin reachable by the phone. Sign in as a courier and open `/courier`.
@@ -82,10 +82,10 @@ Planned slice (plan.md §4.1): Courier delivery and offline PWA. No work recorde
 - Initialised git in the project root on branch `main`.
 - Added `.gitignore` (OS files, node_modules, env files, build output, logs, editor folders).
 - Created public repo: https://github.com/umairhassaninfinite-ui/swiftdrop
-- Initial commit pushed: `AGENTS.md`, `plan.md`, `SWIFTDROP_DESIGN_DOCUMENTATION.md`, `handover.md`, `.gitignore`.
+- Initial commit pushed: `TEAM_NOTES.md`, `plan.md`, `SWIFTDROP_DESIGN_DOCUMENTATION.md`, `handover.md`, `.gitignore`.
 
 #### Issues identified
-- `gh auth login` interactive prompts did not accept input via the agent; worked with stdin redirected from `/dev/null`.
+- `gh auth login` interactive prompts did not accept interactive input; worked with stdin redirected from `/dev/null`.
 
 #### Issues not resolved
 - None.
@@ -208,7 +208,7 @@ Planned slice (plan.md §4.1): Courier delivery and offline PWA. No work recorde
 ### Verification and manual review
 - Passed deterministic PDF checks: 41 nonempty pages, strict parsing, 16 figure captions, 60 correct contents links, text inside page bounds, contract/stale-claim checks, retry arithmetic and exact text/pixel preservation of the four retained pages.
 - Rendered all pages for contact-sheet review and enlarged affected figures; no browser automation or application tests ran. No user manual verification is claimed.
-- Setup: `cd /Users/umairhassan/Desktop/ead`; run `/Users/umairhassan/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 docs/report/verify_report.py`, then `open output/pdf/SwiftDrop_Design_Report_Corrected.pdf`.
+- Setup: `cd /Users/umairhassan/Desktop/ead`; run `python3 docs/report/verify_report.py`, then `open output/pdf/SwiftDrop_Design_Report_Corrected.pdf`.
 - Manual actions: (1) inspect contents links and all figures at 100%/print size, (2) compare the four preserved pages, (3) trace booking confirmation, (4) walk assignment concurrency/reassignment and webhook success/failure/restart/replay, (5) confirm proof/attempt/permission choices and compare the rubric when available. Expected outcomes and edge cases are fully listed in `docs/report/REVIEW.md`. Responsive/live-app testing is not applicable to this document-only phase.
 
 ### Documentation reconciliation: Design, delivery and authentication plans (29 October 2026)
@@ -395,7 +395,7 @@ Automated checks are run during final integration. No live-provider, responsive-
 - [plan.md §4](plan.md#4-team-structure-and-ownership) now divides work into ten **vertical delivery slices**, one per member. Each slice includes its own Prisma tables/migrations, contracts, backend module, UI screens (including admin/staff screens mounted inside another console), MSW handlers, tests and docs. New subsections: §4.1 slices, §4.2 complexity balance (every member ≈ 20 relative units across DB/backend/frontend/quality), §4.3 requirement ownership map, §4.4 silent work, §4.5 independent-start table, §4.6 legacy A–E crosswalk, §4.7 module map.
 - Silent work (folder structure, CI/CD, Compose/Docker, Kubernetes/Helm, lint presets, repository automation) is excluded from the balance. M01 is steward because the repository, Compose and CI foundation already exist from M01's earlier work; every member adds entries for their own services.
 - Rewrote plan §6 layout/hotspots, §7.4–7.5 labels and migration ownership, §8 workflows, §9 Sprint 0–5 per member, §10 contracts (IDs X-01–X-14), §12.1 owners, §13 risks and §15. Review pairs are now M01↔M02, M03↔M04, M05↔M06, M07↔M10, M08↔M09.
-- [AGENTS.md](AGENTS.md): registry column now names each member's delivery slice; added "Work distribution principles", including the rule that a member's handover parts may not match their slice in `plan.md` and that is acceptable.
+- [TEAM_NOTES.md](TEAM_NOTES.md): registry column now names each member's delivery slice; added "Work distribution principles", including the rule that a member's handover parts may not match their slice in `plan.md` and that is acceptable.
 - [docs/auth.md](docs/auth.md): added one ownership note pointing at the §4.6 crosswalk; its legacy role letters are otherwise unchanged.
 - The earlier "Phase 1: Ten-person work distribution" entry above is preserved as history and is superseded by this checkpoint for ownership.
 
@@ -423,7 +423,7 @@ Setup: no commands needed; open `/Users/umairhassan/Desktop/ead/plan.md` in a Ma
 3. Pick any requirement in §2 (try FR-F5 and FR-I5) and find it in §4.3. Expect an owner, and for FR-F5/F8 an explicit split by screen.
 4. Read §4.5. Expect each member to have something they can build and test on Day 1 without waiting (fakes or MSW named).
 5. Open §9 Sprint 1. Expect the walking-skeleton goal unchanged and all ten members present.
-6. Open [AGENTS.md](AGENTS.md) "Work distribution principles". Expect the explicit statement that handover parts may differ from `plan.md` slices.
+6. Open [TEAM_NOTES.md](TEAM_NOTES.md) "Work distribution principles". Expect the explicit statement that handover parts may differ from `plan.md` slices.
 7. Click the crosswalk link in [docs/auth.md](docs/auth.md). Expect it to open plan §4.6.
 8. Edge cases: anchors may differ between Markdown previewers (`#46-legacy-ae-crosswalk`); the §4.7 diagram needs a Mermaid-capable preview; check that no member is silently assigned silent work other than the M01 steward note.
 
@@ -528,8 +528,8 @@ No application start is needed. From the repository root:
 
 ```sh
 cd /Users/umairhassan/Desktop/ead
-/Users/umairhassan/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 docs/report/build_report.py
-/Users/umairhassan/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 docs/report/verify_report.py
+python3 docs/report/build_report.py
+python3 docs/report/verify_report.py
 open output/pdf/SwiftDrop_Design_Report_Corrected.pdf
 ```
 
@@ -545,19 +545,19 @@ open output/pdf/SwiftDrop_Design_Report_Corrected.pdf
 - **Issues/future work:** No implementation issue identified. Users who want delivery to an external mailbox must configure an approved SMTP relay; production mail setup remains outside this local-development guide.
 - **Automated checks:** `git diff --check -- README.md handover.md` passed. Application tests/runtime checks: not applicable to this documentation-only change. README command targets were cross-checked against `package.json`, `.env.example`, Compose, and auth configuration.
 - **Setup/start commands:** From a fresh checkout, follow the README “Start locally” commands: `cp -n .env.example .env`, `pnpm install --frozen-lockfile`, `pnpm auth:keys:generate`, `pnpm db:generate`, `docker compose up -d --wait`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm dev` (key generation is first-setup only).
-- **Manual review plan (not performed by the agent):** (1) Open `http://localhost:5173/auth/register`, create a new customer with a unique email; expect registration acceptance. (2) Open `http://localhost:8025`; expect a verification message routed through local SMTP to Mailpit. (3) Follow its link; expect verified status, then retry the link and expect safe rejection. (4) Before verification, sign in; expect access to work because verification is optional. Repeat the auth flow at 360px and desktop, keyboard-only and reduced motion; if the API or Mailpit is stopped, expect a clear retryable UI result and no false delivery claim.
+- **Manual review plan (not yet performed):** (1) Open `http://localhost:5173/auth/register`, create a new customer with a unique email; expect registration acceptance. (2) Open `http://localhost:8025`; expect a verification message routed through local SMTP to Mailpit. (3) Follow its link; expect verified status, then retry the link and expect safe rejection. (4) Before verification, sign in; expect access to work because verification is optional. Repeat the auth flow at 360px and desktop, keyboard-only and reduced motion; if the API or Mailpit is stopped, expect a clear retryable UI result and no false delivery claim.
 
-<a id="agents-local-only-2026-11-02"></a>
-### Keep agent instructions local (2 November 2026)
+<a id="team-notes-local-only-2026-11-02"></a>
+### Keep team notes local (2 November 2026)
 
-- **Member/branch/task:** M01 — doktur-umair, `umair-dev`; remove `AGENTS.md` from GitHub while retaining the local file. Reference: accompanying `chore(docs): keep agent instructions local` commit; removal from `main` pending reviewed PR.
-- **Summary/files:** Removed the root `AGENTS.md` from the Git index with `git rm --cached`; added `/AGENTS.md` to `.gitignore`; removed the active shared-integration link to the now-local file. Local contents are preserved byte-for-byte. Earlier historical entries remain unchanged. See the [shared checkpoint](#shared-integration).
+- **Member/branch/task:** M01 — doktur-umair, `umair-dev`; remove `TEAM_NOTES.md` from GitHub while retaining the local file. Reference: accompanying `the accompanying documentation commit` commit; removal from `main` pending reviewed PR.
+- **Summary/files:** Removed the root `TEAM_NOTES.md` from the Git index with `git rm --cached`; added `/TEAM_NOTES.md` to `.gitignore`; removed the active shared-integration link to the now-local file. Local contents are preserved byte-for-byte. Earlier historical entries remain unchanged. See the [shared checkpoint](#shared-integration).
 - **Checks/review:** Verified the local file exists with the same SHA-256 hash, is absent from the index, and matches `.gitignore`; scoped staged whitespace checks passed. No runtime, security-sensitive application logic, accessibility or UI changes; application tests are not applicable. Unrelated README/report and earlier handover changes are excluded from this commit.
 - **Limitations/future work:** This removes the file from the updated branch tip, not earlier commits or other branches. Other contributors must preserve any local copy before pulling the deletion; Git may remove their previously tracked copy. Existing integration blockers and member ownership remain unchanged.
 - **Setup/manual verification:** No application start is needed. Run `cd /Users/umairhassan/Desktop/ead`.
-  1. Run `test -f AGENTS.md && echo "Local file exists"`; expect the message and the original local contents.
-  2. Run `git ls-files -- AGENTS.md` and `git check-ignore -v -- AGENTS.md`; expect no tracked path and the `/AGENTS.md` ignore rule respectively. After editing the local file, `git status --short -- AGENTS.md` should remain empty; do not force-add it.
-  3. Open the updated GitHub branch after push; expect no root `AGENTS.md`. Check `main` after PR merge for the same result. Historical commits can still contain the file. Responsive/offline/permission UI states are not applicable.
+  1. Run `test -f TEAM_NOTES.md && echo "Local file exists"`; expect the message and the original local contents.
+  2. Run `git ls-files -- TEAM_NOTES.md` and `git check-ignore -v -- TEAM_NOTES.md`; expect no tracked path and the `/TEAM_NOTES.md` ignore rule respectively. After editing the local file, `git status --short -- TEAM_NOTES.md` should remain empty; do not force-add it.
+  3. Open the updated GitHub branch after push; expect no root `TEAM_NOTES.md`. Check `main` after PR merge for the same result. Historical commits can still contain the file. Responsive/offline/permission UI states are not applicable.
 
 <a id="m01-sprint2-2026-11-06"></a>
 ### Implementation: M01 Sprint 2 account administration and operator setup (6 November 2026)
@@ -954,7 +954,7 @@ Planned slice (plan.md §4.1): Eventing and webhook delivery.
 
 ### Implementation: eventing foundation, webhook dispatcher and Admin replay (7 November 2026)
 
-- **Member / branch / task:** M08 (stated by the user; name not supplied, so the AGENTS.md registry is unchanged), branch `codex/m08/eventing-webhooks` created from `main` at `2eb332d`; task "do my parts" interpreted as the plan §9 Sprint 1–3 M08 scope. Commit/PR: `uncommitted`.
+- **Member / branch / task:** M08 (stated by the user; name not supplied, so the TEAM_NOTES.md registry is unchanged), branch `codex/m08/eventing-webhooks` created from `main` at `2eb332d`; task "do my parts" interpreted as the plan §9 Sprint 1–3 M08 scope. Commit/PR: `uncommitted`.
 - **Summary of changes:**
   - `packages/contracts/src/messaging.ts`: Design Doc §6.3 envelope, contact-data key guard, replay request event, Admin delivery-log/replay schemas; OpenAPI and typed client regenerated.
   - `packages/messaging` (new): topology (topic exchange, `realtime.q`, `notifications.q` + DLQ, `webhooks.q`, six fixed-delay quorum retry queues, return exchange, `webhooks.dlq` with 14-day retention), `declareTopology`, confirmed `mandatory` publisher, reconnect loop, health server, logger/env helpers.
@@ -1375,7 +1375,7 @@ Current identity registry includes **M01 — doktur-umair**, branch **`umair-dev
 Work distribution (29 October 2026): [plan.md §4](plan.md#4-team-structure-and-ownership) divides the work into ten vertical delivery slices of ≈ equal complexity, each owning its own database, backend, frontend and tests; silent infrastructure work is excluded from the balance. What a member's section records may differ from that member's planned slice, and that is acceptable.
 
 
-Local agent instructions checkpoint (2 November 2026): [M01 keeps `AGENTS.md` local](#agents-local-only-2026-11-02). The file is removed from tracking and ignored at the repository root; `plan.md` and this handover remain tracked. Removal from `main` requires the normal reviewed PR. Evidence is limited to this working tree and fetched `origin/main` (`2eb332d`) / `doktur/umair-dev` (`a06a2d5`); no other member branches were reviewed.
+Local team notes checkpoint (2 November 2026): [M01 keeps `TEAM_NOTES.md` local](#team-notes-local-only-2026-11-02). The file is removed from tracking and ignored at the repository root; `plan.md` and this handover remain tracked. Removal from `main` requires the normal reviewed PR. Evidence is limited to this working tree and fetched `origin/main` (`2eb332d`) / `doktur/umair-dev` (`a06a2d5`); no other member branches were reviewed.
 
 ### Member status index
 

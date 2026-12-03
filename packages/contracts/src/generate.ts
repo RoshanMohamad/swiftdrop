@@ -801,9 +801,10 @@ for (const [method, path, input, output, status] of [
               type: "string" as const,
               enum: ["PENDING", "SUCCESS", "FAILED", "SKIPPED"],
             }),
+            // The merchant UUID, the same form the events, webhook-svc and the database use.
             webhookQuery("merchantId", {
-              type: "integer" as const,
-              minimum: 1,
+              type: "string" as const,
+              format: "uuid",
             }),
             webhookQuery("cursor", { type: "string" as const }),
             webhookQuery("limit", {

@@ -5,7 +5,7 @@ Rules for everyone:
 - Work on **your own branch**, commit under **your own GitHub account**, push when you finish a task.
 - One small task = one commit with a clear message (`feat(scope): ...`, `test(scope): ...`, `docs(scope): ...`).
 - Open a PR from your branch into `integration/merge-all`. Your review-pair partner approves it.
-- Follow `CLAUDE.md`: no cross-module repository imports, one transition table, money in integer cents, no PII in events.
+- Follow `PROJECT_RULES.md`: no cross-module repository imports, one transition table, money in integer cents, no PII in events.
 - Each task is sized at about 30-90 minutes. Do the first two before anything else.
 
 ## M01: Identity (doktur-umair, `umair-dev`) | reviewer: M02
@@ -37,7 +37,7 @@ Rules for everyone:
 2. Test: `DELIVERED` requires recipient name or photo; `FAILED` requires a reason.
 3. Test: `parcel_status_history` rows are never updated or deleted.
 4. Test: the public tracking payload contains no PII (status, time and town only).
-5. Ask the team to confirm the enum value for "return to sender" (see CLAUDE.md). Do not add it before then.
+5. Ask the team to confirm the enum value for "return to sender" (see PROJECT_RULES.md). Do not add it before then.
 
 ## M06: Dispatch (Noora, `feature/m06-dispatch`) | reviewer: M05
 1. Concurrency test: two dispatchers assign the same parcel and exactly one wins; the other gets a conflict.

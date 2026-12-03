@@ -11,7 +11,7 @@ import { errorHandler } from "../src/shared/problem.js";
 import type { MerchantsService } from "../src/modules/merchants/service.js";
 
 /**
- * Authorisation rule (CLAUDE.md, Testing): a merchant token without `orders:write` cannot create
+ * Authorisation rule (PROJECT_RULES.md, Testing): a merchant token without `orders:write` cannot create
  * orders. This wires the real authenticate + requireMerchantScope middleware, in the same order as
  * POST /api/v1/merchant/orders, behind the real RFC 7807 error handler. The service is a fake that
  * maps a bearer string to a principal, so no database is needed.

@@ -71,7 +71,7 @@ function assertFee(feeCents: number): number {
 
 /**
  * ExpressPricing
- * The Standard fee scaled by a multiplier. claude.md gives no Express formula, so no number is
+ * The Standard fee scaled by a multiplier. PROJECT_RULES.md gives no Express formula, so no number is
  * hard-coded: the multiplier (in basis points, 10000 = 1.0x) must be supplied by configuration.
  * Integer arithmetic only; no floats for currency.
  */
