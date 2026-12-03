@@ -78,6 +78,28 @@ docker compose --env-file .env.production -f compose.yaml -f compose.production.
 docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml up --build -d --wait
 ```
 
+## 6. Automatic deployments
+
+Pushes to `main` are deployed automatically after the `verify` and `secrets` GitHub
+Actions jobs pass. Configure these repository secrets and variables:
+
+| GitHub setting | Purpose |
+|---|---|
+| Secret `VPS_HOST` | VPS IP address or hostname |
+| Secret `VPS_USER` | SSH deployment account |
+| Secret `VPS_SSH_KEY` | Private SSH key for the deployment account |
+| Secret `VPS_SSH_KNOWN_HOSTS` | Output of `ssh-keyscan -H <VPS_HOST>` |
+| Variable `VPS_DEPLOY_PATH` | Repository path on the VPS; defaults to `/opt/swiftdrop` |
+| Variable `VPS_SSH_PORT` | SSH port; defaults to `22` |
+
+The deployment account must be able to run Docker Compose and read
+`.env.production`. Restrict the account further if possible. The server checkout must
+live at the configured deployment path and have the `main` branch available.
+
+The deployment script [deploy.sh](deploy.sh) fetches `origin/main`, performs a
+fast-forward-only update, rebuilds and restarts the Compose stack, and checks the
+production readiness endpoint.
+
 The production override switches services to production mode, requires dedicated
 credentials, enables secure cookies, protects Redis, persists RabbitMQ, checks that
 auth files exist, and prevents the demo seed from running in production. Keep the

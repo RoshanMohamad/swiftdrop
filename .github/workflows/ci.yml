@@ -31,3 +31,38 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy:
+    name: deploy to VPS
+    needs: [verify, secrets]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          test -n "$VPS_HOST" || { echo "Missing GitHub secret: VPS_HOST"; exit 1; }
+          test -n "$VPS_SSH_KEY" || { echo "Missing GitHub secret: VPS_SSH_KEY"; exit 1; }
+          test -n "$VPS_SSH_KNOWN_HOSTS" || { echo "Missing GitHub secret: VPS_SSH_KNOWN_HOSTS"; exit 1; }
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/swiftdrop_deploy
+          chmod 600 ~/.ssh/swiftdrop_deploy
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy latest main
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT || '22' }}
+          VPS_DEPLOY_PATH: ${{ vars.VPS_DEPLOY_PATH || '/opt/swiftdrop' }}
+        run: |
+          test -n "$VPS_USER" || { echo "Missing GitHub secret: VPS_USER"; exit 1; }
+          ssh -i ~/.ssh/swiftdrop_deploy -p "$VPS_SSH_PORT" "$VPS_USER@$VPS_HOST" \
+            "cd '$VPS_DEPLOY_PATH' && bash ./deploy/vps/deploy.sh"
