@@ -3523,3 +3523,34 @@ select option:checked {
     width: 100%;
   }
 }
+
+/* Optional OpenStreetMap delivery-address picker */
+.location-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.location-picker-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.location-picker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.location-picker-map {
+  width: 100%;
+  height: 280px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #d8ddd9);
+  overflow: hidden;
+  z-index: 0;
+}
+.location-picker-body .muted,
+.location-picker-body .field-error {
+  margin: 0;
+}

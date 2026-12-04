@@ -22,6 +22,7 @@ import {
   usePublicParcelRealtime,
 } from "../../shared/realtime/index.js";
 import { Icon } from "../../shared/components/Icon.js";
+import { LocationPicker } from "../../shared/components/LocationPicker.js";
 const money = (cents: number) =>
   new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR" }).format(
     cents / 100,
@@ -693,6 +694,15 @@ export function NewParcel() {
             }}
           />
           {fieldError("recipientAddress")}
+          <LocationPicker
+            onPick={(address) => {
+              setRecipient((current) => ({
+                ...current,
+                recipientAddress: address,
+              }));
+              clearFieldError("recipientAddress");
+            }}
+          />
           <fieldset>
             <legend>Pickup (where the courier collects it)</legend>
             <label htmlFor="pickupAddress">Pickup address</label>

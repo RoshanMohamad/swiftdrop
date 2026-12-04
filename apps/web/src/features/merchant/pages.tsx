@@ -939,7 +939,7 @@ export function MerchantSignup() {
               aria-describedby="merchant-password-hint"
             />
             <small id="merchant-password-hint">
-              Use 8 to 12 characters and avoid common passwords.
+              Use at least 8 characters and avoid common passwords.
             </small>
             {errors.password?.map((error) => (
               <small key={error}>{error}</small>

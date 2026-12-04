@@ -68,19 +68,6 @@ describe("authentication forms", () => {
     expect(screen.getByText("Passwords do not match.")).toBeInTheDocument();
     expect(register).not.toHaveBeenCalled();
   });
-  it("rejects new passwords longer than 12 characters", async () => {
-    page(true);
-    const user = await fill();
-    const password = "M3!qR7#vT2@ab";
-    await user.clear(screen.getByLabelText("Password", { exact: true }));
-    await user.type(screen.getByLabelText("Password", { exact: true }), password);
-    await user.type(screen.getByLabelText("Confirm password"), password);
-    await user.click(screen.getByRole("button", { name: "Create account" }));
-    expect(
-      await screen.findByText("Use no more than 12 characters."),
-    ).toBeInTheDocument();
-    expect(register).not.toHaveBeenCalled();
-  });
   it("prevents duplicate submissions and clears secrets on accepted signup", async () => {
     let complete!: (value: { message: string }) => void;
     vi.mocked(register).mockReturnValue(
