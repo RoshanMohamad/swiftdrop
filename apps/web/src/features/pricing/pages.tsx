@@ -35,7 +35,8 @@ export function AdminZones() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     setPending(true);
     setError("");
     try {
@@ -44,7 +45,7 @@ export function AdminZones() {
         town: String(form.get("town")),
         active: true,
       } satisfies ZoneInput);
-      event.currentTarget.reset();
+      formElement.reset();
       load();
     } catch (e) {
       setError(errorMessage(e));
@@ -214,7 +215,8 @@ export function AdminPricing() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     setPending(true);
     setError("");
     try {
@@ -225,7 +227,7 @@ export function AdminPricing() {
         perExtraKgCents: Number(form.get("extra")),
         effectiveFrom: new Date(String(form.get("effective"))).toISOString(),
       } satisfies PriceInput);
-      event.currentTarget.reset();
+      formElement.reset();
       load();
     } catch (e) {
       setError(errorMessage(e));
