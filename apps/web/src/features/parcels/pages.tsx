@@ -67,6 +67,53 @@ const emptyExtras: BookingExtras = {
   handlingNote: "",
   declaredValue: "",
 };
+const parcelValidationMessages: Record<string, string> = {
+  originDistrict: "Enter the pickup district (1–80 characters).",
+  destinationDistrict: "Enter the delivery district (1–80 characters).",
+  weightGrams: "Weight must be a whole number from 1 to 30,000 grams.",
+  lengthMm: "Length must be a whole number from 1 to 1,500 mm.",
+  widthMm: "Width must be a whole number from 1 to 1,500 mm.",
+  heightMm: "Height must be a whole number from 1 to 1,500 mm.",
+  recipientName: "Enter a recipient name using 2–120 characters.",
+  recipientPhone: "Enter a valid Sri Lankan mobile number, e.g. 0771234567.",
+  recipientAddress: "Enter a delivery address using 5–300 characters.",
+  pickupAddress: "Pickup address must be 5–300 characters.",
+  pickupContactName: "Pickup contact name must be 2–120 characters.",
+  pickupContactPhone: "Enter a valid Sri Lankan mobile number.",
+  preferredPickupDate: "Enter a valid calendar date.",
+  itemDescription: "Item description must be 1–200 characters.",
+  declaredValue: "Enter a valid declared value, such as 2500 or 2500.50.",
+  declaredValueCents: "Declared value must be between LKR 0 and LKR 1,000,000.",
+};
+function validationErrors(
+  issues: readonly {
+    path: readonly PropertyKey[];
+    message: string;
+  }[],
+  extras?: BookingExtras,
+) {
+  const errors: Record<string, string> = {};
+  for (const issue of issues) {
+    const field = String(issue.path[0] ?? "form");
+    if (
+      issue.message ===
+      "Give the pickup address, contact name and contact phone together."
+    ) {
+      const missingPickupField = (
+        ["pickupAddress", "pickupContactName", "pickupContactPhone"] as const
+      ).find((pickupField) => !extras?.[pickupField].trim());
+      errors[missingPickupField ?? "pickupAddress"] =
+        "Complete all pickup details or leave all three blank.";
+      continue;
+    }
+    const inputField = field === "declaredValueCents" ? "declaredValue" : field;
+    errors[inputField] ??=
+      parcelValidationMessages[field] ??
+      parcelValidationMessages[inputField] ??
+      issue.message;
+  }
+  return errors;
+}
 /** Drops blank optional fields so the API never receives empty strings; LKR text becomes integer cents. */
 function bookingExtras(extras: BookingExtras) {
   const out: Record<string, string | number> = {};
@@ -327,38 +374,95 @@ export function NewParcel() {
     recipientAddress: "",
   });
   const [extras, setExtras] = useState<BookingExtras>(emptyExtras);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [key, setKey] = useState("");
   const [attempted, setAttempted] = useState<ReturnType<
     typeof bookingRequestSchema.parse
   > | null>(null);
 
-  function updateRequest(next: QuoteRequest) {
+  function clearFieldError(field: string) {
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+    setError("");
+  }
+
+  function fieldAttributes(field: string, hintId?: string) {
+    const describedBy = [
+      hintId,
+      fieldErrors[field] ? `${field}-error` : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return {
+      "aria-invalid": Boolean(fieldErrors[field]),
+      "aria-describedby": describedBy || undefined,
+    };
+  }
+
+  function fieldError(field: string) {
+    const message = fieldErrors[field];
+    return message ? (
+      <small id={`${field}-error`} className="field-error">
+        {message}
+      </small>
+    ) : null;
+  }
+
+  function updateRequest(next: QuoteRequest, field: keyof QuoteRequest) {
     setRequest(next);
     setQuote(null);
     setKey("");
     setAttempted(null);
+    clearFieldError(field);
+  }
+
+  function updateExtras(field: keyof BookingExtras, value: string) {
+    setExtras((current) => ({ ...current, [field]: value }));
+    clearFieldError(field);
   }
 
   function validateRecipient() {
+    let optionalFields: Record<string, string | number>;
     try {
-      return bookingRequestSchema.parse({
-        quoteId: quote?.id,
-        ...recipient,
-        ...bookingExtras(extras),
-      });
+      optionalFields = bookingExtras(extras);
     } catch (reason) {
-      setError(errorMessage(reason));
+      setFieldErrors({
+        declaredValue:
+          reason instanceof Error
+            ? reason.message
+            : parcelValidationMessages.declaredValue,
+      });
       return null;
     }
+    const result = bookingRequestSchema.safeParse({
+      quoteId: quote?.id,
+      ...recipient,
+      ...optionalFields,
+    });
+    if (!result.success) {
+      setFieldErrors(validationErrors(result.error.issues, extras));
+      return null;
+    }
+    setFieldErrors({});
+    return result.data;
   }
 
   async function getQuote(event: FormEvent) {
     event.preventDefault();
     setError("");
+    const parsed = quoteRequestSchema.safeParse(request);
+    if (!parsed.success) {
+      setFieldErrors(validationErrors(parsed.error.issues));
+      return;
+    }
+    setFieldErrors({});
     try {
-      const input = quoteRequestSchema.parse(request);
       setPending(true);
-      setQuote(await createQuote(input));
+      setQuote(await createQuote(parsed.data));
       setKey(crypto.randomUUID());
       setStep(2);
     } catch (reason) {
@@ -426,6 +530,7 @@ export function NewParcel() {
       {step === 1 && (
         <form
           className="wizard-rows"
+          noValidate
           onSubmit={(event) => void getQuote(event)}
         >
           <h2>Parcel details</h2>
@@ -440,11 +545,17 @@ export function NewParcel() {
           <input
             id="originDistrict"
             required
+            maxLength={80}
+            {...fieldAttributes("originDistrict")}
             value={request.originDistrict}
             onChange={(event) =>
-              updateRequest({ ...request, originDistrict: event.target.value })
+              updateRequest(
+                { ...request, originDistrict: event.target.value },
+                "originDistrict",
+              )
             }
           />
+          {fieldError("originDistrict")}
           <label htmlFor="destinationDistrict">
             <Icon name="pin" />
             Delivery district
@@ -452,14 +563,17 @@ export function NewParcel() {
           <input
             id="destinationDistrict"
             required
+            maxLength={80}
+            {...fieldAttributes("destinationDistrict")}
             value={request.destinationDistrict}
             onChange={(event) =>
               updateRequest({
                 ...request,
                 destinationDistrict: event.target.value,
-              })
+              }, "destinationDistrict")
             }
           />
+          {fieldError("destinationDistrict")}
           <label htmlFor="weight">
             <Icon name="box" />
             Weight (grams)
@@ -470,14 +584,16 @@ export function NewParcel() {
             min="1"
             max="30000"
             required
+            {...fieldAttributes("weightGrams")}
             value={request.weightGrams || ""}
             onChange={(event) =>
               updateRequest({
                 ...request,
                 weightGrams: Number(event.target.value),
-              })
+              }, "weightGrams")
             }
           />
+          {fieldError("weightGrams")}
           <div className="parcel-dimensions">
             {(["lengthMm", "widthMm", "heightMm"] as const).map((field) => (
               <div key={field}>
@@ -488,14 +604,16 @@ export function NewParcel() {
                   min="1"
                   max="1500"
                   required
+                  {...fieldAttributes(field)}
                   value={request[field] || ""}
                   onChange={(event) =>
                     updateRequest({
                       ...request,
                       [field]: Number(event.target.value),
-                    })
+                    }, field)
                   }
                 />
+                {fieldError(field)}
               </div>
             ))}
           </div>
@@ -511,7 +629,11 @@ export function NewParcel() {
         </form>
       )}
       {step === 2 && quote && (
-        <form className="wizard-rows" onSubmit={continueToReview}>
+        <form
+          className="wizard-rows"
+          noValidate
+          onSubmit={continueToReview}
+        >
           <h2>Recipient details</h2>
           <p className="muted">Who should receive this parcel?</p>
           <label htmlFor="recipientName">
@@ -523,25 +645,34 @@ export function NewParcel() {
             required
             minLength={2}
             maxLength={120}
+            {...fieldAttributes("recipientName")}
             value={recipient.recipientName}
-            onChange={(event) =>
+            onChange={(event) => {
               setRecipient({ ...recipient, recipientName: event.target.value })
-            }
+              clearFieldError("recipientName");
+            }}
           />
+          {fieldError("recipientName")}
           <label htmlFor="recipientPhone">
             <Icon name="phone" />
             Recipient phone
           </label>
           <input
             id="recipientPhone"
+            type="tel"
             required
             autoComplete="tel"
+            {...fieldAttributes("recipientPhone", "recipientPhone-hint")}
             value={recipient.recipientPhone}
-            onChange={(event) =>
+            onChange={(event) => {
               setRecipient({ ...recipient, recipientPhone: event.target.value })
-            }
+              clearFieldError("recipientPhone");
+            }}
           />
-          <small>Use a Sri Lankan mobile number.</small>
+          <small id="recipientPhone-hint">
+            Use a Sri Lankan mobile number.
+          </small>
+          {fieldError("recipientPhone")}
           <label htmlFor="recipientAddress">
             <Icon name="building" />
             Delivery address
@@ -552,21 +683,25 @@ export function NewParcel() {
             minLength={5}
             maxLength={300}
             autoComplete="street-address"
+            {...fieldAttributes("recipientAddress")}
             value={recipient.recipientAddress}
-            onChange={(event) =>
+            onChange={(event) => {
               setRecipient({
                 ...recipient,
                 recipientAddress: event.target.value,
               })
-            }
+              clearFieldError("recipientAddress");
+            }}
           />
+          {fieldError("recipientAddress")}
           <LocationPicker
-            onPick={(address) =>
+            onPick={(address) => {
               setRecipient((current) => ({
                 ...current,
                 recipientAddress: address,
-              }))
-            }
+              }));
+              clearFieldError("recipientAddress");
+            }}
           />
           <fieldset>
             <legend>Pickup (where the courier collects it)</legend>
@@ -576,40 +711,48 @@ export function NewParcel() {
               minLength={5}
               maxLength={300}
               autoComplete="off"
+              {...fieldAttributes("pickupAddress")}
               value={extras.pickupAddress}
               onChange={(event) =>
-                setExtras({ ...extras, pickupAddress: event.target.value })
+                updateExtras("pickupAddress", event.target.value)
               }
             />
+            {fieldError("pickupAddress")}
             <label htmlFor="pickupContactName">Pickup contact name</label>
             <input
               id="pickupContactName"
               minLength={2}
               maxLength={120}
+              {...fieldAttributes("pickupContactName")}
               value={extras.pickupContactName}
               onChange={(event) =>
-                setExtras({ ...extras, pickupContactName: event.target.value })
+                updateExtras("pickupContactName", event.target.value)
               }
             />
+            {fieldError("pickupContactName")}
             <label htmlFor="pickupContactPhone">Pickup contact phone</label>
             <input
               id="pickupContactPhone"
               autoComplete="off"
+              {...fieldAttributes("pickupContactPhone")}
               value={extras.pickupContactPhone}
               onChange={(event) =>
-                setExtras({ ...extras, pickupContactPhone: event.target.value })
+                updateExtras("pickupContactPhone", event.target.value)
               }
             />
+            {fieldError("pickupContactPhone")}
             <small>Give all three pickup details, or leave all three empty.</small>
             <label htmlFor="preferredPickupDate">Preferred pickup date</label>
             <input
               id="preferredPickupDate"
               type="date"
+              {...fieldAttributes("preferredPickupDate")}
               value={extras.preferredPickupDate}
               onChange={(event) =>
-                setExtras({ ...extras, preferredPickupDate: event.target.value })
+                updateExtras("preferredPickupDate", event.target.value)
               }
             />
+            {fieldError("preferredPickupDate")}
           </fieldset>
           <fieldset>
             <legend>What is in the parcel (optional)</legend>
@@ -617,17 +760,20 @@ export function NewParcel() {
             <input
               id="itemDescription"
               maxLength={200}
+              {...fieldAttributes("itemDescription")}
               value={extras.itemDescription}
               onChange={(event) =>
-                setExtras({ ...extras, itemDescription: event.target.value })
+                updateExtras("itemDescription", event.target.value)
               }
             />
+            {fieldError("itemDescription")}
             <label htmlFor="handlingNote">Handling note</label>
             <select
               id="handlingNote"
+              {...fieldAttributes("handlingNote")}
               value={extras.handlingNote}
               onChange={(event) =>
-                setExtras({ ...extras, handlingNote: event.target.value })
+                updateExtras("handlingNote", event.target.value)
               }
             >
               <option value="">None</option>
@@ -641,11 +787,13 @@ export function NewParcel() {
             <input
               id="declaredValue"
               inputMode="decimal"
+              {...fieldAttributes("declaredValue")}
               value={extras.declaredValue}
               onChange={(event) =>
-                setExtras({ ...extras, declaredValue: event.target.value })
+                updateExtras("declaredValue", event.target.value)
               }
             />
+            {fieldError("declaredValue")}
             <small>For information only. It does not change the fee.</small>
           </fieldset>
           {error && (

@@ -37,6 +37,23 @@ export function loadConfig() {
       SERVICE_ISSUER: z.url().default("http://127.0.0.1:3001"),
       DATABASE_URL: z.url(),
       MINIO_ENDPOINT: z.url().default("http://localhost:9000"),
+      MINIO_PUBLIC_ENDPOINT: z.preprocess(
+        (value) => (value === "" ? undefined : value),
+        z
+          .url()
+          .optional()
+          .refine((value) => {
+            if (!value) return true;
+            const endpoint = new URL(value);
+            return (
+              !endpoint.username &&
+              !endpoint.password &&
+              endpoint.pathname === "/" &&
+              !endpoint.search &&
+              !endpoint.hash
+            );
+          }, "MINIO_PUBLIC_ENDPOINT must be an origin without credentials, path, or query."),
+      ),
       MINIO_ACCESS_KEY: z.string().min(1).default("swiftdrop"),
       MINIO_SECRET_KEY: z.string().min(1).default("local-development-only"),
       MINIO_BUCKET: z
@@ -236,6 +253,14 @@ export function loadConfig() {
     throw new Error(
       "Production requires dedicated MinIO credentials and endpoint.",
     );
+  if (env.NODE_ENV === "production" && !env.MINIO_PUBLIC_ENDPOINT)
+    throw new Error("Production requires a public HTTPS MinIO endpoint.");
+  if (
+    env.NODE_ENV === "production" &&
+    env.MINIO_PUBLIC_ENDPOINT &&
+    new URL(env.MINIO_PUBLIC_ENDPOINT).protocol !== "https:"
+  )
+    throw new Error("Production MINIO_PUBLIC_ENDPOINT must use HTTPS.");
   return {
     ...env,
     root,

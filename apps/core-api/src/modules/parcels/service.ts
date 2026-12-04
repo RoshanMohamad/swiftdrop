@@ -82,7 +82,10 @@ const pickupData = (
 };
 /** A preferred pickup date earlier than yesterday (UTC) is a mistake; one day of slack covers Sri Lanka's offset. */
 const assertPickupDateNotPast = (date: string | undefined, now: Date) => {
-  if (date && Date.parse(`${date}T00:00:00.000Z`) < now.getTime() - 86_400_000 * 2)
+  if (
+    date &&
+    Date.parse(`${date}T00:00:00.000Z`) < now.getTime() - 86_400_000 * 2
+  )
     throw new HttpError(
       422,
       "PICKUP_DATE_PAST",
@@ -381,12 +384,6 @@ export class ParcelService {
               "UNSERVED_AREA",
               "One or both districts are not currently served.",
             );
-          if (origin.id === destination.id)
-            throw new HttpError(
-              422,
-              "INVALID_ROUTE",
-              "Choose different pickup and delivery districts.",
-            );
           const price = await tx.priceVersion.findFirst({
             where: {
               originZoneId: origin.id,
@@ -407,10 +404,9 @@ export class ParcelService {
             widthMm: input.widthMm,
             heightMm: input.heightMm,
           };
-          const feeCents = this.pricing.getStrategy().calculate(
-            dimensions,
-            price,
-          );
+          const feeCents = this.pricing
+            .getStrategy()
+            .calculate(dimensions, price);
           const quote = await tx.quote.create({
             data: {
               userId: merchant.userId,

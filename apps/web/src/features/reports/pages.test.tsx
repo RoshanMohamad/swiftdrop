@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { AdminReports } from "./pages.js";
+import { buildPrintableReportHtml, buildStyledExcelXml } from "./export.js";
 import { getDailyReport, downloadDailyReportCsv } from "../auth/client.js";
 
 const sampleReport = {
@@ -105,5 +106,36 @@ describe("AdminReports page (FR-I7)", () => {
         "No delivery activity found in the selected date range.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("generates styled Excel XML with explicit column widths and summary KPIs", () => {
+    const xml = buildStyledExcelXml(sampleReport, "2026-12-04 10:00:00");
+    expect(xml).toContain('ss:Width="115"');
+    expect(xml).toContain("SwiftDrop — Daily Delivery Operations Report");
+    expect(xml).toContain("2026-11-01");
+    expect(xml).toContain("TOTAL SUMMARY");
+    expect(xml).toContain("0.8000");
+  });
+
+  it("generates branded printable HTML report with KPI cards and breakdown rows", () => {
+    const html = buildPrintableReportHtml(sampleReport, "2026-12-04 10:00:00");
+    expect(html).toContain("Daily Delivery Operations Report");
+    expect(html).toContain("2026-11-01");
+    expect(html).toContain("87.5%");
+    expect(html).toContain("80.0%");
+    expect(html).toContain("Print / Save PDF");
+  });
+
+  it("renders Export Excel and Print / PDF action buttons", async () => {
+    render(
+      <MemoryRouter>
+        <AdminReports />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole("button", { name: /Export Excel/i }),
+    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Print \/ PDF/i })).toBeEnabled();
   });
 });

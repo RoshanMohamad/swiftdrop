@@ -63,13 +63,6 @@ export class PricingService {
         "One or both districts are not currently served.",
       );
     }
-    if (origin.id === destination.id) {
-      throw new HttpError(
-        422,
-        "INVALID_ROUTE",
-        "Choose different pickup and delivery districts.",
-      );
-    }
 
     const now = new Date();
     const price = await this.db.priceVersion.findFirst({
@@ -293,13 +286,6 @@ export class PricingService {
    * Creates a new pricing rule with future effectiveFrom date.
    */
   async createPrice(input: PriceInput) {
-    if (input.originZoneId === input.destinationZoneId) {
-      throw new HttpError(
-        400,
-        "INVALID_ROUTE",
-        "Choose different pickup and delivery districts.",
-      );
-    }
     const [origin, destination] = await Promise.all([
       this.db.zone.findUnique({ where: { id: input.originZoneId } }),
       this.db.zone.findUnique({ where: { id: input.destinationZoneId } }),

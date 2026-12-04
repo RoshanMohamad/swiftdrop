@@ -50,13 +50,19 @@ export class AssistantService {
     const [origin, destination] = await Promise.all([
       this.db.zone.findFirst({
         where: {
-          district: { equals: params.originDistrict.trim(), mode: "insensitive" },
+          district: {
+            equals: params.originDistrict.trim(),
+            mode: "insensitive",
+          },
           active: true,
         },
       }),
       this.db.zone.findFirst({
         where: {
-          district: { equals: params.destinationDistrict.trim(), mode: "insensitive" },
+          district: {
+            equals: params.destinationDistrict.trim(),
+            mode: "insensitive",
+          },
           active: true,
         },
       }),
@@ -66,13 +72,6 @@ export class AssistantService {
       return {
         success: false,
         message: `One or both districts (${params.originDistrict}, ${params.destinationDistrict}) are not currently in our active service zones.`,
-      };
-    }
-
-    if (origin.id === destination.id) {
-      return {
-        success: false,
-        message: "Pickup and delivery districts must be different.",
       };
     }
 
@@ -89,7 +88,10 @@ export class AssistantService {
     if (!price) {
       return {
         success: false,
-        message: `No active pricing rule found between ${origin.district} and ${destination.district}.`,
+        message:
+          origin.id === destination.id
+            ? `No active intra-district pricing rule found within ${origin.district}.`
+            : `No active pricing rule found between ${origin.district} and ${destination.district}.`,
       };
     }
 
@@ -128,7 +130,9 @@ export class AssistantService {
    */
   async toolGetParcelStatus(trackingNumber: string) {
     try {
-      const tracking = await this.parcels.track(trackingNumber.trim().toUpperCase());
+      const tracking = await this.parcels.track(
+        trackingNumber.trim().toUpperCase(),
+      );
       const latestHistory = tracking.history[tracking.history.length - 1];
       return {
         success: true,
@@ -160,7 +164,8 @@ export class AssistantService {
     if (!userId) {
       return {
         success: false,
-        message: "You must be signed in to view your parcel history. Please sign in or register to access your account.",
+        message:
+          "You must be signed in to view your parcel history. Please sign in or register to access your account.",
         parcels: [],
       };
     }
@@ -193,7 +198,9 @@ export class AssistantService {
       where: {
         active: true,
         ...(districtQuery
-          ? { district: { contains: districtQuery.trim(), mode: "insensitive" } }
+          ? {
+              district: { contains: districtQuery.trim(), mode: "insensitive" },
+            }
           : {}),
       },
       select: { district: true, town: true },
@@ -227,7 +234,9 @@ export class AssistantService {
     const toolsUsed: string[] = [];
 
     // Intent 1: Tracking query (e.g. "where is parcel SD-7KQ2M9XA-P" or "track SD-...")
-    const trackingMatch = message.match(/\b(SD-[A-Z0-9]{8}-[A-Z0-9])(?![A-Z0-9-])/i);
+    const trackingMatch = message.match(
+      /\b(SD-[A-Z0-9]{8}-[A-Z0-9])(?![A-Z0-9-])/i,
+    );
     if (trackingMatch) {
       toolsUsed.push("get_parcel_status");
       const trackingNumber = trackingMatch[1]!.toUpperCase();
@@ -265,7 +274,8 @@ export class AssistantService {
       }
       if (result.parcels.length === 0) {
         return {
-          reply: "You don't have any bookings yet. You can create a new booking using the 'New delivery' button in the dashboard!",
+          reply:
+            "You don't have any bookings yet. You can create a new booking using the 'New delivery' button in the dashboard!",
           toolsUsed,
           data: result,
         };
@@ -284,42 +294,90 @@ export class AssistantService {
       };
     }
 
-    // Intent 3: Quote delivery fee (e.g. "how much to send 2 kg from Colombo to Kandy?")
+    // Intent 3: Quote delivery fee (e.g. "how much to send 2 kg from Colombo to Kandy?" or "quote within Kandy")
     const quotePattern =
-      /(?:how much|quote|price|fee|cost).*(?:send|deliver)?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:kg|kilos?|g|grams?)?\s*(?:from\s+([A-Za-z\s]+?)\s+to\s+([A-Za-z\s]+)|to\s+([A-Za-z\s]+))/i;
+      /(?:how much|quote|price|fee|cost).*(?:send|deliver)?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:kg|kilos?|g|grams?)?\s*(?:from\s+([A-Za-z\s]+?)\s+to\s+([A-Za-z\s]+)|(?:within|inside|in)\s+([A-Za-z\s]+)|to\s+([A-Za-z\s]+))/i;
     const quoteMatch = message.match(quotePattern);
     if (
       quoteMatch ||
       lower.includes("how much") ||
       lower.includes("quote") ||
       lower.includes("delivery fee") ||
-      lower.includes("rate")
+      lower.includes("rate") ||
+      lower.includes("price")
     ) {
-      // Extract weight
-      const weightMatch = message.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:kg|kilo)/i);
-      const weightKg = weightMatch ? parseFloat(weightMatch[1]!) : 1.0;
+      // Extract weight (supports kg/kilo and g/grams; defaults to 1 kg)
+      const kgMatch = message.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:kg|kilos?)/i);
+      const gMatch = !kgMatch
+        ? message.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:g|grams?)\b/i)
+        : null;
+      const weightKg = kgMatch
+        ? parseFloat(kgMatch[1]!)
+        : gMatch
+          ? parseFloat(gMatch[1]!) / 1000
+          : 1.0;
 
       // Extract districts
       let originDistrict = "";
       let destinationDistrict = "";
 
-      const fromToMatch = message.match(/from\s+([A-Za-z\s]+?)\s+to\s+([A-Za-z\s]+?)(?:\?|$|\.|\s+with|\s+for)/i);
+      const fromToMatch = message.match(
+        /from\s+([A-Za-z\s]+?)\s+to\s+([A-Za-z\s]+?)(?:\?|$|\.|\s+with|\s+for)/i,
+      );
       if (fromToMatch) {
         originDistrict = fromToMatch[1]!.trim();
         destinationDistrict = fromToMatch[2]!.trim();
       } else {
-        const fromMatch = message.match(/from\s+([A-Za-z]+)/i);
-        if (fromMatch) {
-          originDistrict = fromMatch[1]!.trim();
-        }
+        const withinMatch = message.match(
+          /\b(?:within|inside|in)\s+([A-Za-z]+(?:\s+[A-Za-z]+)?)(?:\?|$|\.|\s+(?:for|with|at|of|is|cost|costs|price|fee|rate|district)\b|\s+[0-9])/i,
+        );
+        const withinFallback =
+          withinMatch ??
+          message.match(
+            /\b(?:within|inside|in)\s+([A-Za-z]+(?:\s+[A-Za-z]+)?)$/i,
+          );
+        const withinStopWords = new Set([
+          "lkr",
+          "rs",
+          "rupees",
+          "cents",
+          "app",
+          "the",
+          "a",
+          "sri lanka",
+        ]);
+        const withinCandidate = withinFallback?.[1]?.trim();
 
-        const toMatches = [...message.matchAll(/\bto\s+([A-Za-z]+)/gi)];
-        const stopWords = new Set(["send", "deliver", "ship", "quote", "get", "see", "ask", "track", "check"]);
-        for (const m of toMatches) {
-          const candidate = m[1]!.trim();
-          if (!stopWords.has(candidate.toLowerCase())) {
-            destinationDistrict = candidate;
-            break;
+        if (
+          withinCandidate &&
+          !withinStopWords.has(withinCandidate.toLowerCase())
+        ) {
+          originDistrict = withinCandidate;
+          destinationDistrict = withinCandidate;
+        } else {
+          const fromMatch = message.match(/from\s+([A-Za-z]+)/i);
+          if (fromMatch) {
+            originDistrict = fromMatch[1]!.trim();
+          }
+
+          const toMatches = [...message.matchAll(/\bto\s+([A-Za-z]+)/gi)];
+          const stopWords = new Set([
+            "send",
+            "deliver",
+            "ship",
+            "quote",
+            "get",
+            "see",
+            "ask",
+            "track",
+            "check",
+          ]);
+          for (const m of toMatches) {
+            const candidate = m[1]!.trim();
+            if (!stopWords.has(candidate.toLowerCase())) {
+              destinationDistrict = candidate;
+              break;
+            }
           }
         }
       }
@@ -337,8 +395,12 @@ export class AssistantService {
         });
 
         if (result.success) {
+          const routeLabel =
+            result.originDistrict === result.destinationDistrict
+              ? `within **${result.originDistrict}**`
+              : `from **${result.originDistrict}** to **${result.destinationDistrict}**`;
           return {
-            reply: `💡 Estimated delivery fee for **${weightKg} kg** from **${result.originDistrict}** to **${result.destinationDistrict}** is **LKR ${result.feeLkr}**.\n\n${result.validity}`,
+            reply: `💡 Estimated delivery fee for **${weightKg} kg** ${routeLabel} is **LKR ${result.feeLkr}**.\n\n${result.validity}`,
             toolsUsed,
             data: result,
           };
@@ -361,7 +423,12 @@ export class AssistantService {
     ) {
       toolsUsed.push("find_zone");
       const result = await this.toolFindZone();
-      const districtsList = result.districts.map((d: { district: string; town: string }) => `${d.district} (${d.town})`).join(", ");
+      const districtsList = result.districts
+        .map(
+          (d: { district: string; town: string }) =>
+            `${d.district} (${d.town})`,
+        )
+        .join(", ");
       return {
         reply: `SwiftDrop currently serves **${result.count} active districts** across Sri Lanka, including: ${districtsList}.`,
         toolsUsed,
