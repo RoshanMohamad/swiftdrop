@@ -11,6 +11,12 @@ Create a free hostname with a DNS provider such as DuckDNS and point its A recor
 the VPS public IP. For example, `swiftdrop.duckdns.org`. Confirm it resolves correctly
 before requesting a TLS certificate.
 
+Create a second A record for the MinIO download hostname (for example,
+`minio.swiftdrop.duckdns.org`) pointing to the same VPS. Set
+`SD_MINIO_PUBLIC_ENDPOINT` to that hostname with `https://`. The Caddy example routes
+that hostname to MinIO's loopback-only API port; do not expose MinIO ports or its
+console directly to the internet.
+
 In the VPS provider firewall, allow SSH only from your own IP and allow inbound TCP
 ports 80 and 443. Do not open the database, Redis, RabbitMQ, MinIO, or internal API
 ports. The Compose file binds its host-published service ports to loopback.
@@ -37,6 +43,9 @@ Edit `.env.production`:
 - Set `SD_APP_ORIGIN` to the exact HTTPS origin. Only set `SD_GOOGLE_CALLBACK_URL`
   when Google client ID and secret are configured; it must be
   `https://<your-hostname>/api/v1/auth/google/callback`.
+- Set `SD_MINIO_PUBLIC_ENDPOINT` to the public HTTPS MinIO hostname configured in
+  Caddy. Keep `MINIO_ENDPOINT` internal (`http://minio:9000`); the API signs browser
+  download links for the public hostname while using the internal endpoint for storage.
 - Replace every `CHANGE_ME` value. Generate distinct URL-safe passwords with
   `openssl rand -hex 32`; do not reuse values. The database, RabbitMQ, Redis, and
   MinIO credentials must agree with the Compose configuration.
@@ -65,10 +74,11 @@ Do not commit `.env.production` or the auth files. The repository ignores both.
 
 ## 4. Configure HTTPS
 
-Copy [Caddyfile.example](Caddyfile.example) to `/etc/caddy/Caddyfile`, replacing the
-hostname with the value of `SD_APP_ORIGIN` (without `https://`). Enable/reload Caddy
-after DNS points to the VPS and ports 80/443 are reachable. Caddy obtains and renews
-the HTTPS certificate automatically. The Caddy-to-Nginx connection is loopback-only.
+Copy [Caddyfile.example](Caddyfile.example) to `/etc/caddy/Caddyfile`. Replace the app
+hostname with the host from `SD_APP_ORIGIN`, and replace the MinIO hostname with the
+host from `SD_MINIO_PUBLIC_ENDPOINT`. Enable/reload Caddy after both DNS records point
+to the VPS and ports 80/443 are reachable. Caddy obtains and renews both HTTPS
+certificates automatically. Both upstream connections stay on loopback.
 
 ## 5. Start the stack
 

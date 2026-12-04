@@ -1,3 +1,10 @@
 swiftdrop.duckdns.org {
 	reverse_proxy 127.0.0.1:8080
 }
+
+# Create this DNS A record to the same VPS and keep MinIO's API port private.
+minio.swiftdrop.duckdns.org {
+	reverse_proxy 127.0.0.1:9002 {
+		header_up Host {http.request.host}
+	}
+}
