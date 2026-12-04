@@ -19,7 +19,8 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     if [ "$PNPM_FAST_INSTALL" = true ]; then export pnpm_config_minimum_release_age=0 pnpm_config_trust_policy=off; fi; \
     pnpm install --frozen-lockfile --filter webhook-svc...
 # `prisma generate` reads DATABASE_URL from prisma.config.ts but never connects.
-RUN if [ "$PNPM_FAST_INSTALL" = true ]; then export pnpm_config_minimum_release_age=0 pnpm_config_trust_policy=off; fi; DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm --filter @swiftdrop/db generate \
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    if [ "$PNPM_FAST_INSTALL" = true ]; then export pnpm_config_minimum_release_age=0 pnpm_config_trust_policy=off; fi; DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm --filter @swiftdrop/db generate \
  && pnpm --filter webhook-svc build \
  && pnpm --filter webhook-svc deploy --legacy --prod /out
 
