@@ -29,7 +29,9 @@ export class ReportsService {
     // A date-only `to` means that whole day (UTC, matching the grouping below). Parsed
     // as-is it is midnight at the start of the day, which dropped the final day entirely.
     const to = toStr
-      ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(toStr) ? `${toStr}T23:59:59.999Z` : toStr)
+      ? new Date(
+          /^\d{4}-\d{2}-\d{2}$/.test(toStr) ? `${toStr}T23:59:59.999Z` : toStr,
+        )
       : new Date();
     // Default to last 14 days if from is not specified
     const from = fromStr
@@ -147,6 +149,15 @@ export class ReportsService {
    * @returns Formatted RFC 4180 CSV string ready for download attachment.
    */
   exportToCsv(summary: DailyReportSummary): string {
+    const generatedAt =
+      new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+    const meta = [
+      "SwiftDrop Daily Delivery Operations Report",
+      `Report Period,${summary.from} to ${summary.to}`,
+      `Generated At,${generatedAt}`,
+      "",
+    ];
+
     const header = [
       "Date",
       "Total Booked",
@@ -176,6 +187,6 @@ export class ReportsService {
       summary.overallSuccessRatePercent.toFixed(1),
     ].join(",");
 
-    return [header, ...rows, "", summaryLine].join("\r\n");
+    return "\uFEFF" + [...meta, header, ...rows, "", summaryLine].join("\r\n");
   }
 }
