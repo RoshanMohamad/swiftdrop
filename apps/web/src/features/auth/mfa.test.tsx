@@ -16,6 +16,12 @@ import {
   ApiError,
 } from "./client.js";
 
+const { mockQrToDataURL } = vi.hoisted(() => ({ mockQrToDataURL: vi.fn() }));
+vi.mock("qrcode", () => ({
+  default: {
+    toDataURL: mockQrToDataURL,
+  },
+}));
 vi.mock("./client.js", async () => {
   class ApiError extends Error {
     constructor(public problem: { code: string; status: number; detail: string }) {
@@ -48,6 +54,7 @@ const session = { state: "authenticated", accessToken: "t" } as never;
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
+  mockQrToDataURL.mockResolvedValue("data:image/png;base64,qr-code");
   sessionStatus = "authenticated";
   vi.spyOn(window, "confirm").mockReturnValue(true);
 });
@@ -117,14 +124,23 @@ describe("two-step verification settings", () => {
 
   it("enrols: shows the key, confirms a code, then shows recovery codes once", async () => {
     vi.mocked(getMfaStatus).mockResolvedValueOnce(off).mockResolvedValue(on);
+    const otpauthUri = "otpauth://totp/SwiftDrop:a?secret=X";
     vi.mocked(enrolMfa).mockResolvedValue({
       secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
-      otpauthUri: "otpauth://totp/SwiftDrop:a?secret=X",
+      otpauthUri,
     });
     vi.mocked(confirmMfa).mockResolvedValue({ recoveryCodes: codes });
     render(<MfaSettings />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Set up authenticator app" }));
+    expect(await screen.findByRole("img", { name: /scan this qr code/i })).toHaveAttribute(
+      "src",
+      "data:image/png;base64,qr-code",
+    );
+    expect(mockQrToDataURL).toHaveBeenCalledWith(
+      otpauthUri,
+      expect.objectContaining({ errorCorrectionLevel: "M", width: 220 }),
+    );
     expect(await screen.findByLabelText("Setup key")).toHaveTextContent("JBSW Y3DP EHPK 3PXP");
     await user.type(screen.getByLabelText("6 digit code"), "654321");
     await user.click(screen.getByRole("button", { name: "Turn on two-step verification" }));
@@ -134,6 +150,21 @@ describe("two-step verification settings", () => {
     await user.click(screen.getByRole("button", { name: "I have saved these codes" }));
     expect(screen.queryByRole("list", { name: "Recovery codes" })).not.toBeInTheDocument();
     expect(screen.getByText(/10 recovery codes left/)).toBeInTheDocument();
+  });
+
+  it("keeps manual setup available if QR generation fails", async () => {
+    vi.mocked(getMfaStatus).mockResolvedValue(off);
+    vi.mocked(enrolMfa).mockResolvedValue({
+      secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+      otpauthUri: "otpauth://totp/SwiftDrop:a?secret=X",
+    });
+    mockQrToDataURL.mockRejectedValue(new Error("QR rendering failed"));
+    render(<MfaSettings />);
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Set up authenticator app" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Could not generate the QR code",
+    );
+    expect(screen.getByLabelText("Setup key")).toBeInTheDocument();
   });
 
   it("refuses a bad confirmation code locally", async () => {

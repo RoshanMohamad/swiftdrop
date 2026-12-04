@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { mfaCodeSchema, type MfaStatus, type Session } from "@swiftdrop/contracts";
+import QRCode from "qrcode";
 import {
   completeMfa,
   confirmMfa,
@@ -149,6 +150,48 @@ function RecoveryCodes({
   );
 }
 
+function MfaSetupQrCode({ uri }: { uri: string }) {
+  const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setDataUrl(null);
+    setFailed(false);
+    void QRCode.toDataURL(uri, {
+      errorCorrectionLevel: "M",
+      margin: 2,
+      width: 220,
+    })
+      .then((result) => {
+        if (active) setDataUrl(result);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [uri]);
+
+  if (failed) {
+    return (
+      <p className="notice error" role="status">
+        Could not generate the QR code. You can still add the account by
+        entering the setup key manually.
+      </p>
+    );
+  }
+  if (!dataUrl) return <p role="status">Generating QR code…</p>;
+  return (
+    <img
+      className="mfa-setup-qr"
+      src={dataUrl}
+      alt="Scan this QR code with your authenticator app to add SwiftDrop."
+    />
+  );
+}
+
 /** Enrol, replace recovery codes, or turn off the second factor (settings page). */
 export function MfaSettings() {
   const [status, setStatus] = useState<MfaStatus | null>(null);
@@ -234,9 +277,14 @@ export function MfaSettings() {
       {setup && (
         <form onSubmit={confirm} noValidate>
           <p>
-            In your authenticator app, add an account with this key (or{" "}
-            <a href={setup.otpauthUri}>open it in an app on this device</a>),
-            then enter the 6 digit code it shows.
+            Scan this QR code with your authenticator app, or add an account
+            with the setup key below. Then enter the 6 digit code it shows.
+          </p>
+          <MfaSetupQrCode uri={setup.otpauthUri} />
+          <p>
+            <a href={setup.otpauthUri}>
+              Open setup link in an app on this device
+            </a>
           </p>
           <p>
             <code className="secret-key" aria-label="Setup key">

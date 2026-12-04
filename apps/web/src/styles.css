@@ -895,6 +895,16 @@
     border-radius: var(--radius-sm);
     background: var(--color-panel);
   }
+  .mfa-setup-qr {
+    display: block;
+    box-sizing: border-box;
+    width: min(220px, 100%);
+    height: auto;
+    padding: 8px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+  }
 
   /* ---- Booking wizard ---- */
   .parcel-dimensions {
