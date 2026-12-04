@@ -7,9 +7,10 @@ not-yet-installed Kubernetes option.
 
 ## 1. DNS and firewall
 
-Create a free hostname with a DNS provider such as DuckDNS and point its A record to
-the VPS public IP. For example, `swiftdrop.duckdns.org`. Confirm it resolves correctly
-before requesting a TLS certificate.
+Create DNS A records for the app hostname and a MinIO hostname, both pointing to the
+VPS public IP. For example, use `swiftdrop.automobiles.live` and
+`minio.swiftdrop.automobiles.live`. Confirm both resolve correctly before requesting
+TLS certificates.
 
 In the VPS provider firewall, allow SSH only from your own IP and allow inbound TCP
 ports 80 and 443. Do not open the database, Redis, RabbitMQ, MinIO, or internal API
@@ -40,6 +41,9 @@ Edit `.env.production`:
 - Replace every `CHANGE_ME` value. Generate distinct URL-safe passwords with
   `openssl rand -hex 32`; do not reuse values. The database, RabbitMQ, Redis, and
   MinIO credentials must agree with the Compose configuration.
+- Set `SD_MINIO_PUBLIC_ENDPOINT` to the public HTTPS MinIO hostname, for example
+  `https://minio.swiftdrop.automobiles.live`. Keep `MINIO_ENDPOINT` as the internal
+  Compose address; the public endpoint is only used to sign browser download URLs.
 - Set `EMAIL_FROM` to a sender address authorized by your email provider.
 - This sender is used by both authentication emails (verification, password reset,
   staff invitations) and notification emails.
@@ -65,10 +69,11 @@ Do not commit `.env.production` or the auth files. The repository ignores both.
 
 ## 4. Configure HTTPS
 
-Copy [Caddyfile.example](Caddyfile.example) to `/etc/caddy/Caddyfile`, replacing the
-hostname with the value of `SD_APP_ORIGIN` (without `https://`). Enable/reload Caddy
-after DNS points to the VPS and ports 80/443 are reachable. Caddy obtains and renews
-the HTTPS certificate automatically. The Caddy-to-Nginx connection is loopback-only.
+Copy [Caddyfile.example](Caddyfile.example) to `/etc/caddy/Caddyfile`, replacing both
+hostnames with the app and MinIO hostnames used above. Enable/reload Caddy after DNS
+points to the VPS and ports 80/443 are reachable. Caddy obtains and renews the HTTPS
+certificates automatically. The Caddy-to-Nginx and Caddy-to-MinIO connections are
+loopback-only; do not expose MinIO ports in the VPS firewall.
 
 ## 5. Start the stack
 

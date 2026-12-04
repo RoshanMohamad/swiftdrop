@@ -1,3 +1,10 @@
-swiftdrop.duckdns.org {
+swiftdrop.automobiles.live {
 	reverse_proxy 127.0.0.1:8080
+}
+
+# The MinIO API remains private; only Caddy can reach its loopback-published port.
+minio.swiftdrop.automobiles.live {
+	reverse_proxy 127.0.0.1:9002 {
+		header_up Host {http.request.host}
+	}
 }
