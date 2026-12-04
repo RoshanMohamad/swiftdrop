@@ -71,7 +71,7 @@ export function ChangePasswordForm({ onChanged }: { onChanged: () => void }) {
       />
       <label htmlFor="new-password">New password</label>
       <p id="new-password-hint" className="muted">
-        Use 8 to 12 characters and avoid common passwords.
+        Use at least 8 characters and avoid common passwords.
       </p>
       <input
         id="new-password"

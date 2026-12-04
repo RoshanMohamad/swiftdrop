@@ -130,7 +130,7 @@ export function ResetPassword() {
       <span className="eyebrow">Account recovery</span>
       <h1 id="reset-title">Choose a new password.</h1>
       <p id="reset-password-hint" className="muted">
-        Use 8 to 12 characters and avoid common passwords. Resetting signs you
+        Use at least 8 characters and avoid common passwords. Resetting signs you
         out of every device.
       </p>
       {!complete && token && (
