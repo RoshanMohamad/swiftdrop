@@ -161,29 +161,50 @@ describe("Pricing Strategy Pattern (FR-P2, Design Doc §8.1)", () => {
 });
 
 describe("PricingService quote creation & validation (FR-P1, FR-P2, X-04)", () => {
-  it("rejects identical pickup and delivery districts with 422 INVALID_ROUTE", async () => {
+  it("allows identical pickup and delivery districts when an intra-district price exists", async () => {
     const mockDb = {
       zone: {
         findFirst: async () => ({
-          id: 1,
-          district: "Colombo",
-          town: "Colombo",
+          id: 2,
+          district: "Kandy",
+          town: "Kandy",
           active: true,
+        }),
+      },
+      priceVersion: {
+        findFirst: async () => ({
+          id: 10,
+          originZoneId: 2,
+          destinationZoneId: 2,
+          baseCents: 25000,
+          perExtraKgCents: 8000,
+          effectiveFrom: new Date("2025-01-01T00:00:00Z"),
+        }),
+      },
+      quote: {
+        create: async ({
+          data,
+        }: {
+          data: { feeCents: number; expiresAt: Date };
+        }) => ({
+          id: "intra-kandy-quote-1",
+          ...data,
         }),
       },
     } as unknown as Database;
 
     const service = new PricingService(mockDb);
-    await expect(
-      service.createQuote(1, {
-        originDistrict: "Colombo",
-        destinationDistrict: "Colombo",
-        weightGrams: 1000,
-        lengthMm: 100,
-        widthMm: 100,
-        heightMm: 100,
-      }),
-    ).rejects.toThrow("Choose different pickup and delivery districts.");
+    const quote = await service.createQuote(1, {
+      originDistrict: "Kandy",
+      destinationDistrict: "Kandy",
+      weightGrams: 2000,
+      lengthMm: 100,
+      widthMm: 100,
+      heightMm: 100,
+    });
+    expect(quote.feeCents).toBe(33000);
+    expect(quote.originTown).toBe("Kandy");
+    expect(quote.destinationTown).toBe("Kandy");
   });
 
   it("rejects unserved districts with 422 UNSERVED_AREA", async () => {

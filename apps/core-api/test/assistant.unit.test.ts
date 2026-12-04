@@ -10,10 +10,20 @@ describe("AI Delivery Assistant (FR-B2, Design Doc §12.2)", () => {
       findFirst: (args: { where: { district: { equals: string } } }) => {
         const d = args.where.district.equals.toLowerCase();
         if (d === "colombo") {
-          return Promise.resolve({ id: 1, district: "Colombo", town: "Colombo 01", active: true });
+          return Promise.resolve({
+            id: 1,
+            district: "Colombo",
+            town: "Colombo 01",
+            active: true,
+          });
         }
         if (d === "kandy") {
-          return Promise.resolve({ id: 2, district: "Kandy", town: "Kandy Central", active: true });
+          return Promise.resolve({
+            id: 2,
+            district: "Kandy",
+            town: "Kandy Central",
+            active: true,
+          });
         }
         return Promise.resolve(null);
       },
@@ -53,7 +63,9 @@ describe("AI Delivery Assistant (FR-B2, Design Doc §12.2)", () => {
               widthMm: 180,
               heightMm: 120,
             },
-            history: [{ status: "CREATED", town: "Colombo 01", createdAt: new Date() }],
+            history: [
+              { status: "CREATED", town: "Colombo 01", createdAt: new Date() },
+            ],
           },
         ]),
       findUnique: (args: { where: { trackingNumber: string } }) => {
@@ -67,8 +79,16 @@ describe("AI Delivery Assistant (FR-B2, Design Doc §12.2)", () => {
             originZone: { town: "Colombo 01" },
             destinationZone: { town: "Kandy Central" },
             history: [
-              { status: "BOOKED", town: "Colombo 01", createdAt: new Date("2026-11-09T10:00:00Z") },
-              { status: "IN_TRANSIT", town: "Kadawatha", createdAt: new Date("2026-11-09T11:00:00Z") },
+              {
+                status: "BOOKED",
+                town: "Colombo 01",
+                createdAt: new Date("2026-11-09T10:00:00Z"),
+              },
+              {
+                status: "IN_TRANSIT",
+                town: "Kadawatha",
+                createdAt: new Date("2026-11-09T11:00:00Z"),
+              },
             ],
           });
         }
@@ -82,7 +102,10 @@ describe("AI Delivery Assistant (FR-B2, Design Doc §12.2)", () => {
   const assistant = new AssistantService(mockDb, pricing, parcels);
 
   it("handles greeting and returns available capabilities", async () => {
-    const res = await assistant.chat(undefined, { message: "Hello there!", history: [] });
+    const res = await assistant.chat(undefined, {
+      message: "Hello there!",
+      history: [],
+    });
     expect(res.reply).toContain("SwiftDrop's AI Delivery Assistant");
     expect(res.toolsUsed).toEqual([]);
   });
@@ -150,5 +173,25 @@ describe("AI Delivery Assistant (FR-B2, Design Doc §12.2)", () => {
     });
     expect(res.toolsUsed).toContain("quote_delivery_fee");
     expect(res.reply).toContain("LKR 500.00");
+  });
+
+  it("quotes intra-district deliveries when asked 'quote within kandy'", async () => {
+    const res = await assistant.chat(undefined, {
+      message: "quote within kandy",
+      history: [],
+    });
+    expect(res.toolsUsed).toContain("quote_delivery_fee");
+    expect(res.reply).toContain("within **Kandy**");
+    expect(res.reply).toContain("LKR 500.00");
+  });
+
+  it("quotes intra-district deliveries with custom weight ('quote 3kg within kandy')", async () => {
+    const res = await assistant.chat(undefined, {
+      message: "quote 3kg within kandy",
+      history: [],
+    });
+    expect(res.toolsUsed).toContain("quote_delivery_fee");
+    expect(res.reply).toContain("**3 kg** within **Kandy**");
+    expect(res.reply).toContain("LKR 640.00");
   });
 });
