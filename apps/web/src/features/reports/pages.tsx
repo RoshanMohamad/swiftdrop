@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getDailyReport, downloadDailyReportCsv } from "../auth/client.js";
 import type { DailyReportSummary } from "@swiftdrop/contracts";
 import { Icon } from "../../shared/components/Icon.js";
+import { downloadStyledExcel, openPrintableReport } from "./export.js";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "The action could not be completed.";
@@ -65,7 +66,7 @@ export function AdminReports() {
           </h1>
           <p className="muted">
             Review daily delivery volumes, failure rates, and active shipments.
-            Export summary data as CSV for offline audits.
+            Export as CSV, styled Excel, or a printable PDF report.
           </p>
         </div>
         <div className="heading-actions">
@@ -112,6 +113,24 @@ export function AdminReports() {
           >
             <Icon name="download" />
             {downloading ? "Exporting…" : "Export CSV"}
+          </button>
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => report && downloadStyledExcel(report)}
+            disabled={!report || pending}
+          >
+            <Icon name="download" />
+            Export Excel
+          </button>
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => report && openPrintableReport(report)}
+            disabled={!report || pending}
+          >
+            <Icon name="list" />
+            Print / PDF
           </button>
         </div>
       </form>
