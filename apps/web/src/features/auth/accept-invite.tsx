@@ -80,8 +80,7 @@ export function AcceptInvite() {
               aria-describedby="invite-password-hint"
             />
             <p id="invite-password-hint" className="muted">
-              At least 15 characters, no common passwords, and at most 72 UTF-8
-              bytes.
+              Use 8 to 12 characters and avoid common passwords.
             </p>
           </div>
           <div className="field">

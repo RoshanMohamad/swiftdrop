@@ -36,7 +36,8 @@ export const notificationLookupResultSchema = z
   .strict();
 export const passwordSchema = z
   .string()
-  .refine((value) => [...value].length >= 15, "Use at least 15 characters.")
+  .refine((value) => [...value].length >= 8, "Use at least 8 characters.")
+  .refine((value) => [...value].length <= 12, "Use no more than 12 characters.")
   .refine(
     (value) => new TextEncoder().encode(value).length <= 72,
     "Use at most 72 UTF-8 bytes (some characters use several bytes).",

@@ -2,17 +2,23 @@
 
 SwiftDrop is a parcel delivery and courier management platform for Sri Lanka: customers book and track parcels, merchants create orders through an API and receive webhooks, dispatchers assign couriers, and couriers update status from a mobile PWA. It is a modular monolith (`apps/core-api`) plus event-driven workers (outbox relay, notification service, webhook service, AI assistant) on PostgreSQL, RabbitMQ, Redis and MinIO. Google sign-in needs private credentials (see below); live-provider acceptance, a Kubernetes cluster deploy and several peer reviews are still outstanding (see [handover.md](handover.md)).
 
+For a single-VPS deployment, see [deploy/vps/README.md](deploy/vps/README.md) and
+[.env.production.example](.env.production.example). The regular `.env.example` remains
+for local development.
+
 ## Assignment deliverables
 
 | Deliverable | Where |
 |---|---|
+| **All four deliverables in one document** | [output/pdf/SwiftDrop_Submission_Report.pdf](output/pdf/SwiftDrop_Submission_Report.pdf) (47 pages) and the Word version [output/SwiftDrop_Submission_Report.docx](output/SwiftDrop_Submission_Report.docx). Rebuild with `python docs/report/build_submission.py` then `python docs/report/build_submission_docx.py` (PyMuPDF and python-docx) |
 | Source code and setup instructions | this repository; setup is in [Start locally](#start-locally) below, one-command stack: `docker compose up` |
-| Design documentation (PDF) | [output/pdf/SwiftDrop_Design_Report_Corrected.pdf](output/pdf/SwiftDrop_Design_Report_Corrected.pdf) (current); Markdown source: [SWIFTDROP_DESIGN_DOCUMENTATION.md](SWIFTDROP_DESIGN_DOCUMENTATION.md). `SwiftDrop_Design_Report.pdf` is the earlier version and `DOCUMENTATION_AUDIT.md` is a historical review of it. The report is a design document; where it and the code differ, `CLAUDE.md` and the code are current |
+| Design documentation (PDF) | [output/pdf/SwiftDrop_Design_Report_Corrected.pdf](output/pdf/SwiftDrop_Design_Report_Corrected.pdf) (current); Markdown source: [SWIFTDROP_DESIGN_DOCUMENTATION.md](SWIFTDROP_DESIGN_DOCUMENTATION.md). `SwiftDrop_Design_Report.pdf` is the earlier version and `DOCUMENTATION_AUDIT.md` is a historical review of it. The report is a design document; where it and the code differ, `docs/DESIGN_TRACEABILITY.md` and the code are current |
+| Design vs implementation (what differs from the report and why) | [docs/DESIGN_TRACEABILITY.md](docs/DESIGN_TRACEABILITY.md) |
 | Test reports and coverage summary | [docs/test-reports/TEST_REPORT.md](docs/test-reports/TEST_REPORT.md), [docs/test-reports/COVERAGE_SUMMARY.md](docs/test-reports/COVERAGE_SUMMARY.md), raw output in [docs/test-reports/raw/](docs/test-reports/raw/) |
 | Contribution sheet | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [docs/SwiftDrop_Contribution_Sheet.docx](docs/SwiftDrop_Contribution_Sheet.docx) |
 | Demo walkthrough | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |
 
-Latest test run (2026-11-22): core-api 530 tests passing at 92.76% line coverage; web 157 tests; relay, webhook, notification, AI-assistant and messaging suites passing. Web and messaging coverage were not measured.
+Latest test run (2026-11-22): core-api 532 tests passing at 92.7% line coverage; web 178 tests at 62.46% line coverage; notification-svc 84.61% and ai-assistant 81.17% line coverage; relay, webhook and messaging suites passing. Messaging coverage was not measured. See [docs/test-reports/COVERAGE_SUMMARY.md](docs/test-reports/COVERAGE_SUMMARY.md).
 
 ## Start locally
 
@@ -135,7 +141,7 @@ Every tracking number is `SD-` + 8 random characters + `-` + 1 check character, 
 
 Start with the commands above. The demo customer can be used for the booking checks; use a new account when checking signup and verification.
 
-1. Submit an empty form, then a short password, a mismatched confirmation, an invalid phone, and a password of 19 emoji (76 UTF-8 bytes). Expect linked errors, focus on the first invalid field and no signup. Use a unique email, a Sri Lankan phone and a unique password of 15+ characters / at most 72 UTF-8 bytes. Submit once and double-click while a request is pending; expect one accepted submission. Inspect the message at `http://localhost:8025`, open the verification link and confirm explicitly. Expect the fragment to clear before submission, `/account` to show verified status, and sign-in to work before confirmation too. Repeat signup with different email casing; expect generic acceptance and unchanged original credentials.
+1. Submit an empty form, then a short password, a mismatched confirmation, an invalid phone, and a password longer than 12 characters. Expect linked errors, focus on the first invalid field and no signup. Use a unique email, a Sri Lankan phone and a non-common password of 8 to 12 characters. Submit once and double-click while a request is pending; expect one accepted submission. Inspect the message at `http://localhost:8025`, open the verification link and confirm explicitly. Expect the fragment to clear before submission, `/account` to show verified status, and sign-in to work before confirmation too. Repeat signup with different email casing; expect generic acceptance and unchanged original credentials.
 2. Reload `/account`; expect a loading state followed by your restored session. Open `/account` in two tabs and reload both. Use **Check session**; expect active sessions without loops. Sign out in one tab; expect both tabs to clear private content and protected routes to return to login. Sign in in two separate browser profiles; **Sign out everywhere** must invalidate both profiles on their next protected request.
 3. Sign in as `customer@swiftdrop.test`, open `/parcels/new`, request the seeded Colombo → Kandy quote for 2 kg and expect LKR 570.00. Check unsupported areas and invalid recipient/weight feedback. Review the details, confirm once, reload `/parcels`, open the booking detail and follow its public tracking link. Repeat a booking as a second customer and confirm the first customer's private detail returns not found. In a signed-out window, confirm tracking shows status/time/town only.
 4. Sign in as `admin@swiftdrop.test`; open `/admin/zones` and `/admin/pricing`, add a zone and a future pricing version, and confirm existing quotes retain their snapshot price. Try Admin endpoints as a customer; expect access denied. Sign in with the merchant/courier/dispatcher fixtures and confirm their business workflows remain unimplemented.
@@ -149,7 +155,7 @@ Dependency advisories and local runtime limitations are recorded in [docs/securi
 
 ## Security and operational boundaries
 
-Email canonicalisation trims and lowercases without stripping dots or plus-tags. Public signup rejects unknown fields and always assigns CUSTOMER. Passwords are never trimmed/normalised; bcrypt cost is 12 with a 72 UTF-8 byte maximum and a local common-password blocklist (provenance in `packages/contracts/PASSWORDS.md`). This limit is a deliberate bcrypt compatibility constraint.
+Email canonicalisation trims and lowercases without stripping dots or plus-tags. Public signup rejects unknown fields and always assigns CUSTOMER. Passwords are never trimmed/normalised; new passwords must be 8 to 12 Unicode code points and must not be on the local common-password blocklist. Existing passwords remain accepted at login to avoid locking out accounts. Bcrypt cost is 12 with an additional 72 UTF-8 byte safety limit (provenance in `packages/contracts/PASSWORDS.md`).
 
 Access JWTs use RS256, fixed issuer/human audience, a trusted configured `kid`, exactly 900 seconds, and no PII. Each protected request checks an indexed database grant, current role/status and family revocation. Refresh secrets are random 32-byte opaque values; only SHA-256 hashes are stored. Rotation locks the user before the family and commits consumption/successor/grant atomically. Reuse commits family revocation before returning 401. A lost successful response or two identical raw-token requests can require re-login; there is no replay grace window. Refresh retains original authentication time and absolute expiry.
 

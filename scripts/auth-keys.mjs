@@ -3,6 +3,11 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 if (process.env.NODE_ENV === "production")
   throw new Error("Provision production keys through your secret manager.");
 const dir = new URL("../.local/auth/", import.meta.url);
+const keyId = process.env.AUTH_KEY_ID ?? "local-1";
+if (!/^[A-Za-z0-9._-]+$/.test(keyId))
+  throw new Error(
+    "AUTH_KEY_ID must contain only letters, numbers, '.', '_' or '-'.",
+  );
 const names = [
   "private.pem",
   "public-keys.json",
@@ -13,7 +18,9 @@ const names = [
 ];
 const existing = names.filter((name) => existsSync(new URL(name, dir)));
 // Older local setups lack the keys added later: add only the missing ones, never touch the rest.
-const added = ["oauth.key", "mfa.key"].filter((name) => !existing.includes(name));
+const added = ["oauth.key", "mfa.key"].filter(
+  (name) => !existing.includes(name),
+);
 if (
   existing.length &&
   added.length &&
@@ -40,7 +47,7 @@ const { privateKey, publicKey } = generateKeyPairSync("rsa", {
 const values = [
   privateKey.export({ type: "pkcs8", format: "pem" }),
   JSON.stringify({
-    "local-1": publicKey.export({ type: "spki", format: "pem" }),
+    [keyId]: publicKey.export({ type: "spki", format: "pem" }),
   }),
   randomBytes(48).toString("base64url"),
   randomBytes(48).toString("base64url"),

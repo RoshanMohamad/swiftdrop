@@ -21,7 +21,7 @@ module.exports = {
       testMatch: ["<rootDir>/test/*.integration.test.ts"],
     },
   ],
-  // Service and domain layers (claude.md: at least 80% line coverage). Routes and adapters are
+  // Service and domain layers (PROJECT_RULES.md: at least 80% line coverage). Routes and adapters are
   // exercised through them, so they are left out of the measure rather than padded in.
   collectCoverageFrom: [
     "src/modules/**/service.ts",

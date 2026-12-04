@@ -386,7 +386,7 @@ def build_pages():
     para('Retry queues dead-letter only through the dedicated direct return exchange into webhooks.q, so retries never re-fire notifications or live tracking. Queue delay is approximate and can increase during outages; see Section 7.7.');end()
 
     start(22,'6.3 Event contract')
-    code='''{<br/>&nbsp;&nbsp;"eventId": "6f1c2a9e-3b0d-4c7e-9a51-1d2f0c8b7e44",<br/>&nbsp;&nbsp;"type": "parcel.status.changed", "version": 1,<br/>&nbsp;&nbsp;"occurredAt": "2026-10-23T09:14:05Z", "sequence": 4,<br/>&nbsp;&nbsp;"data": {"parcelId": "p_1042", "trackingNo": "SD-7KQ2M9XA-P",<br/>&nbsp;&nbsp;&nbsp;&nbsp;"merchantId": "m_1042", "from": "IN_TRANSIT",<br/>&nbsp;&nbsp;&nbsp;&nbsp;"to": "OUT_FOR_DELIVERY"}<br/>}'''
+    code='''{<br/>&nbsp;&nbsp;"eventId": "6f1c2a9e-3b0d-4c7e-9a51-1d2f0c8b7e44",<br/>&nbsp;&nbsp;"type": "parcel.status.changed", "version": 1,<br/>&nbsp;&nbsp;"occurredAt": "2026-10-23T09:14:05Z", "sequence": 4,<br/>&nbsp;&nbsp;"data": {"parcelId": "9a41c7d2-6b3e-4f58-8e0a-2c5d1b7f3a64", "trackingNo": "SD-7KQ2M9XA-P",<br/>&nbsp;&nbsp;&nbsp;&nbsp;"merchantId": "3f2b8c1e-5d4a-4e0b-9c1d-7a6e2f8b9d10", "from": "IN_TRANSIT",<br/>&nbsp;&nbsp;&nbsp;&nbsp;"to": "OUT_FOR_DELIVERY"}<br/>}'''
     text(code,style=ParagraphStyle('code',fontName='Courier',fontSize=9,leading=13))
     para('eventId is the stable outbox primary key; sequence increases with each parcel change; version is the envelope schema version. Realtime discards stale sequence numbers and reloads a snapshot on gaps/reconnect. Audit/notification/webhook consumers retain every unique eventId: a later sequence is not permission to discard an unsent earlier business event.')
     para('Events omit names, phone numbers, addresses, photos and free-text notes. A worker needing contact/configuration data calls an internal event-bound endpoint using its own restricted service JWT (Section 5.3). Payloads are validated on consumption; unknown schema versions are parked for inspection.')
@@ -607,16 +607,16 @@ def build_pages():
     para('Table 14 summarises the contribution areas and corresponding report sections for the ten-member team.')
     text('Table 14: Contribution sheet',style=CAP)
     table(['#','Member name','Reg. no.','Main responsibility','Report sections'],[
-    ['1','','','Team lead, architecture, integration design','1, 5, 13'],
-    ['2','','','Auth module: JWT, Google OAuth, RBAC','2, 7.4, 9.1-9.2'],
-    ['3','','','Parcels module, state machine, tracking API','4, 7.5'],
-    ['4','','','Pricing strategies, zones, quotes','7.1, 8'],
-    ['5','','','Dispatch module, courier workload','3.4, 7.6'],
-    ['6','','','Merchant API, client credentials, webhooks','3.2, 7.2, 7.7, 9.3'],
-    ['7','','','RabbitMQ, outbox relay, notification service','6'],
-    ['8','','','Frontend: customer portal, public tracking, real-time','3.1, 6.6'],
-    ['9','','','Frontend: merchant, courier PWA, admin console','3.3, 10'],
-    ['10','','','DevOps: Docker, Kubernetes, CI, testing and coverage','5.5, 11, 12']
+    ['1','Umair','235113U','M01 Identity and access: JWT, Google OAuth, RBAC, user administration','2, 7.4, 9.1-9.2'],
+    ['2','Abdhullah','234001R','M02 Merchant platform: registration and approval, API clients, merchant orders','3.2, 7.2, 9.3'],
+    ['3','Umar Ali','235006U','M03 Pricing strategies, zones, quotes, reports, AI assistant','7.1, 8, 12.2'],
+    ['4','Ahamed MSN','235005P','M04 Customer booking, parcel records, receipts','3.1, 7.1'],
+    ['5','Shazan','234195L','M05 Parcel lifecycle, state machine, public tracking','4, 7.5'],
+    ['6','Noora','234147T','M06 Dispatch, courier capacity, dispatcher console','3.4, 7.6'],
+    ['7','Muzny','234133X','M07 Courier job flow and offline PWA','3.3'],
+    ['8','Roshan','234183A','M08 Outbox relay, RabbitMQ topology, webhook delivery','6, 7.3, 7.7'],
+    ['9','Akeel','234012C','M09 Notification service and real-time gateway','6, 6.6'],
+    ['10','Chamoth','235022N','M10 Platform kernel, web foundation, DevOps','5, 10, 11, 12.1']
     ],[24,86,60,209,CW-379],9.5);end()
 
 

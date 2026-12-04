@@ -103,7 +103,7 @@ export function createApp(deps: {
   app.use(createProofUploadRouter(courier, service, limiter, config));
   app.use(express.json({ limit: "8kb", strict: true }), cookieParser());
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
-  // Liveness/readiness probe path used by Kubernetes and Docker (claude.md, Deployment).
+  // Liveness/readiness probe path used by Kubernetes and Docker (PROJECT_RULES.md, Deployment).
   app.get("/healthz", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/ready", async (_req, res) => {
     await Promise.all([db.$queryRaw`SELECT 1`, redis.ping()]);

@@ -38,7 +38,7 @@ describe("accept staff invitation", () => {
     await user.type(screen.getByLabelText("Confirm password"), "short");
     await user.click(screen.getByRole("button", { name: "Set password" }));
     expect(
-      await screen.findByText("Use at least 15 characters."),
+      await screen.findByText("Use at least 8 characters."),
     ).toBeInTheDocument();
     expect(acceptInvitation).not.toHaveBeenCalled();
   });
@@ -51,11 +51,11 @@ describe("accept staff invitation", () => {
     const user = userEvent.setup();
     await user.type(
       screen.getByLabelText("Password"),
-      "A unique staff passphrase!",
+      "R8!mT4#v",
     );
     await user.type(
       screen.getByLabelText("Confirm password"),
-      "A unique staff passphrase!",
+      "R8!mT4#v",
     );
     await user.click(screen.getByRole("button", { name: "Set password" }));
     expect(

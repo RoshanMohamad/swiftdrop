@@ -1,6 +1,6 @@
 import { defineConfig } from "tsup";
 export default defineConfig({
-  entry: ["src/server.ts", "src/services-cli.ts"],
+  entry: ["src/server.ts", "src/services-cli.ts", "src/admin-create.ts"],
   format: ["esm"],
   outDir: "dist",
   sourcemap: true,

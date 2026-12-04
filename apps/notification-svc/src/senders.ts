@@ -9,15 +9,24 @@ export interface MessageSender {
   send(message: Message): Promise<{ providerMessageId?: string }>;
 }
 
+export type SmtpConnection = {
+  host: string;
+  port: number;
+  secure: boolean;
+  auth?: { user: string; pass: string };
+};
+
 /** Email over SMTP (Mailpit in development). */
 export class SmtpEmailSender implements MessageSender {
   private readonly transport;
   constructor(
-    smtpUrl: string,
+    connection: string | SmtpConnection,
     private readonly from = "SwiftDrop <no-reply@swiftdrop.test>",
   ) {
     this.transport = nodemailer.createTransport({
-      url: smtpUrl,
+      ...(typeof connection === "string"
+        ? { url: connection }
+        : connection),
       connectionTimeout: 5000,
       greetingTimeout: 5000,
       socketTimeout: 10000,

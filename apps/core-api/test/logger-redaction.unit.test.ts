@@ -12,7 +12,7 @@ function capture(payload: Record<string, unknown>) {
   return lines.join("");
 }
 
-describe("logger redaction (CLAUDE.md: password, phone, address, authorization)", () => {
+describe("logger redaction (PROJECT_RULES.md: password, phone, address, authorization)", () => {
   const sensitive = {
     password: "hunter2-secret",
     authorization: "Bearer abc.def.ghi",

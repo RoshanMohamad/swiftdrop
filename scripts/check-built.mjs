@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { setTimeout } from "node:timers/promises";
@@ -11,6 +12,10 @@ async function freePort() {
 }
 const port = await freePort();
 const internalPort = await freePort();
+assert.ok(
+  existsSync(new URL("../apps/core-api/dist/admin-create.js", import.meta.url)),
+  "Built API must include the production admin-creation command.",
+);
 const child = spawn(process.execPath, ["apps/core-api/dist/server.js"], {
   env: {
     ...process.env,
@@ -57,8 +62,17 @@ try {
   );
 } finally {
   if (child.exitCode === null && child.signalCode === null) {
-    const stopped = new Promise((resolve) => child.once("exit", resolve));
+    const stopped = new Promise((resolve) =>
+      child.once("exit", (code, signal) => resolve({ code, signal })),
+    );
     child.kill("SIGTERM");
-    assert.equal(await stopped, 0, "Built server must shut down cleanly.");
+    const result = await stopped;
+    assert.ok(
+      result.code === 0 ||
+        (process.platform === "win32" &&
+          result.code === null &&
+          result.signal === "SIGTERM"),
+      "Built server must shut down cleanly.",
+    );
   }
 }

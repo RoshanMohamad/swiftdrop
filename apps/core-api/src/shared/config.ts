@@ -37,6 +37,23 @@ export function loadConfig() {
       SERVICE_ISSUER: z.url().default("http://127.0.0.1:3001"),
       DATABASE_URL: z.url(),
       MINIO_ENDPOINT: z.url().default("http://localhost:9000"),
+      MINIO_PUBLIC_ENDPOINT: z.preprocess(
+        (value) => (value === "" ? undefined : value),
+        z
+          .url()
+          .optional()
+          .refine((value) => {
+            if (!value) return true;
+            const endpoint = new URL(value);
+            return (
+              !endpoint.username &&
+              !endpoint.password &&
+              endpoint.pathname === "/" &&
+              !endpoint.search &&
+              !endpoint.hash
+            );
+          }, "MINIO_PUBLIC_ENDPOINT must be an origin without credentials, path, or query."),
+      ),
       MINIO_ACCESS_KEY: z.string().min(1).default("swiftdrop"),
       MINIO_SECRET_KEY: z.string().min(1).default("local-development-only"),
       MINIO_BUCKET: z
@@ -57,6 +74,27 @@ export function loadConfig() {
           "SMTP_URL must use smtp or smtps.",
         )
         .default("smtp://localhost:1025"),
+      SMTP_HOST: z.preprocess(
+        (value) => (value === "" ? undefined : value),
+        z.string().min(1).optional(),
+      ),
+      SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
+      SMTP_SECURE: z
+        .enum(["true", "false"])
+        .default("false")
+        .transform((value) => value === "true"),
+      SMTP_USER: z.preprocess(
+        (value) => (value === "" ? undefined : value),
+        z.string().min(1).optional(),
+      ),
+      SMTP_PASS: z.preprocess(
+        (value) => (value === "" ? undefined : value),
+        z.string().min(1).optional(),
+      ),
+      AUTH_EMAIL_FROM: z
+        .string()
+        .email()
+        .default("no-reply@swiftdrop.test"),
       OAUTH_TRANSACTION_SECRET_FILE: z
         .string()
         .min(1)
@@ -114,6 +152,19 @@ export function loadConfig() {
           code: "custom",
           path: ["INTERNAL_PORT"],
           message: "Internal and browser-facing ports must be different.",
+        });
+      if (Boolean(value.SMTP_USER) !== Boolean(value.SMTP_PASS))
+        context.addIssue({
+          code: "custom",
+          message: "SMTP_USER and SMTP_PASS must be configured together.",
+        });
+      if (
+        value.NODE_ENV === "production" &&
+        (!value.SMTP_HOST || !value.SMTP_USER || !value.SMTP_PASS)
+      )
+        context.addIssue({
+          code: "custom",
+          message: "Production requires SMTP_HOST, SMTP_USER, and SMTP_PASS.",
         });
       const configured = [
         value.GOOGLE_CLIENT_ID,
@@ -202,6 +253,14 @@ export function loadConfig() {
     throw new Error(
       "Production requires dedicated MinIO credentials and endpoint.",
     );
+  if (env.NODE_ENV === "production" && !env.MINIO_PUBLIC_ENDPOINT)
+    throw new Error("Production requires a public HTTPS MinIO endpoint.");
+  if (
+    env.NODE_ENV === "production" &&
+    env.MINIO_PUBLIC_ENDPOINT &&
+    new URL(env.MINIO_PUBLIC_ENDPOINT).protocol !== "https:"
+  )
+    throw new Error("Production MINIO_PUBLIC_ENDPOINT must use HTTPS.");
   return {
     ...env,
     root,

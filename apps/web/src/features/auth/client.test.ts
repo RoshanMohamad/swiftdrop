@@ -186,12 +186,18 @@ it("does not refresh or discard the session on permission and offline errors", a
 
 describe("re-authentication for sensitive actions", () => {
   const problem = (code: string, status: number) =>
-    new Response(JSON.stringify({ code, detail: "d", title: "t", type: "x", status }), {
-      status,
-      headers: { "Content-Type": "application/problem+json" },
-    });
+    new Response(
+      JSON.stringify({ code, detail: "d", title: "t", type: "x", status }),
+      {
+        status,
+        headers: { "Content-Type": "application/problem+json" },
+      },
+    );
   const json = (body: unknown) =>
-    new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
   /** Answers csrf and the session, and refuses the first MFA enrolment with REAUTH_REQUIRED. */
   function refuseFirstEnrolment() {
     let enrolCalls = 0;
@@ -201,7 +207,10 @@ describe("re-authentication for sensitive actions", () => {
         enrolCalls++;
         return enrolCalls === 1
           ? problem("REAUTH_REQUIRED", 403)
-          : json({ secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", otpauthUri: "otpauth://totp/x" });
+          : json({
+              secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+              otpauthUri: "otpauth://totp/x",
+            });
       }
       return json(session);
     });
@@ -214,7 +223,9 @@ describe("re-authentication for sensitive actions", () => {
     const handler = vi.fn(async () => true);
     client.setReauthHandler(handler);
     await client.refreshSession();
-    await expect(client.enrolMfa()).resolves.toMatchObject({ secret: expect.any(String) });
+    await expect(client.enrolMfa()).resolves.toMatchObject({
+      secret: expect.any(String),
+    });
     expect(handler).toHaveBeenCalledTimes(1);
     expect(calls()).toBe(2);
   });
@@ -235,29 +246,44 @@ describe("re-authentication for sensitive actions", () => {
     const client = await import("./client.js");
     client.setReauthHandler(null);
     await client.refreshSession();
-    await expect(client.enrolMfa()).rejects.toMatchObject({ problem: { code: "REAUTH_REQUIRED" } });
+    await expect(client.enrolMfa()).rejects.toMatchObject({
+      problem: { code: "REAUTH_REQUIRED" },
+    });
     expect(calls()).toBe(1);
   });
 
   it("does not treat other 403s as a reason to ask for the password", async () => {
     fetcher.mockImplementation(async (req: Request) =>
-      req.url.endsWith("/csrf") ? json({ csrfToken: "csrf" }) : req.url.endsWith("/auth/mfa/enrol") ? problem("FORBIDDEN", 403) : json(session),
+      req.url.endsWith("/csrf")
+        ? json({ csrfToken: "csrf" })
+        : req.url.endsWith("/auth/mfa/enrol")
+          ? problem("FORBIDDEN", 403)
+          : json(session),
     );
     const client = await import("./client.js");
     const handler = vi.fn(async () => true);
     client.setReauthHandler(handler);
     await client.refreshSession();
-    await expect(client.enrolMfa()).rejects.toMatchObject({ problem: { code: "FORBIDDEN" } });
+    await expect(client.enrolMfa()).rejects.toMatchObject({
+      problem: { code: "FORBIDDEN" },
+    });
     expect(handler).not.toHaveBeenCalled();
   });
 
   it("login returns a challenge without adopting a session", async () => {
-    const challenge = { state: "mfa_required", challengeToken: "C".repeat(43), expiresIn: 300 };
+    const challenge = {
+      state: "mfa_required",
+      challengeToken: "C".repeat(43),
+      expiresIn: 300,
+    };
     fetcher.mockImplementation(async (req: Request) =>
       req.url.endsWith("/csrf") ? json({ csrfToken: "csrf" }) : json(challenge),
     );
     const client = await import("./client.js");
-    const result = await client.login("c@example.test", "a long enough passphrase");
+    const result = await client.login(
+      "c@example.test",
+      "a long enough passphrase",
+    );
     expect(result).toEqual(challenge);
     // No session was stored: the next bearer() has to refresh, which fetches again.
     const before = fetcher.mock.calls.length;
@@ -266,5 +292,47 @@ describe("re-authentication for sensitive actions", () => {
     );
     await client.bearer();
     expect(fetcher.mock.calls.length).toBeGreaterThan(before);
+  });
+});
+
+describe("bearer() token expiry", () => {
+  const jwt = (expSecondsFromNow: number) => {
+    const part = (value: object) =>
+      btoa(JSON.stringify(value)).replace(/=+$/, "");
+    return `${part({ alg: "none" })}.${part({ exp: Math.floor(Date.now() / 1000) + expSecondsFromNow })}.sig`;
+  };
+  const sessionWith = (accessToken: string) => ({ ...session, accessToken });
+  const respondWith = (accessToken: string) =>
+    fetcher.mockImplementation(
+      async (req: Request) =>
+        new Response(
+          JSON.stringify(
+            req.url.endsWith("/csrf")
+              ? { csrfToken: "csrf" }
+              : sessionWith(accessToken),
+          ),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+    );
+
+  it("refreshes a cached token that is about to expire, and reuses a fresh one", async () => {
+    const client = await import("./client.js");
+    respondWith(jwt(10));
+    await client.refreshSession();
+    const afterFirst = fetcher.mock.calls.length;
+    respondWith(jwt(900));
+    const renewed = await client.bearer();
+    expect(fetcher.mock.calls.length).toBeGreaterThan(afterFirst);
+    const afterRenew = fetcher.mock.calls.length;
+    await expect(client.bearer()).resolves.toBe(renewed);
+    expect(fetcher.mock.calls.length).toBe(afterRenew);
+  });
+
+  it("does not refresh on a token it cannot decode", async () => {
+    const client = await import("./client.js");
+    await client.refreshSession();
+    const calls = fetcher.mock.calls.length;
+    await client.bearer();
+    expect(fetcher.mock.calls.length).toBe(calls);
   });
 });

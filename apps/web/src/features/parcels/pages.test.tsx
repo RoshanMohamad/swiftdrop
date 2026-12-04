@@ -136,6 +136,64 @@ describe("customer parcel booking wizard", () => {
 
     expect(createQuote).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Pickup district")).toBeInvalid();
+    expect(
+      await screen.findByText("Enter the pickup district (1–80 characters)."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Pickup district")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(
+      screen.getByText("Weight must be a whole number from 1 to 30,000 grams."),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a quote API validation failure instead of advancing", async () => {
+    vi.mocked(createQuote).mockRejectedValue(
+      new Error("No active price is available for this route."),
+    );
+    page();
+    const user = userEvent.setup();
+    await completeParcelDetails(user);
+    await user.click(
+      screen.getByRole("button", { name: "Continue to recipient" }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No active price is available for this route.",
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Recipient details" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows field-specific recipient errors and blocks review until corrected", async () => {
+    page();
+    const user = userEvent.setup();
+    await completeParcelDetails(user);
+    await user.click(
+      screen.getByRole("button", { name: "Continue to recipient" }),
+    );
+    await user.type(screen.getByLabelText("Recipient name"), "A");
+    await user.type(screen.getByLabelText("Recipient phone"), "123");
+    await user.type(screen.getByLabelText("Delivery address"), "Road");
+    await user.click(screen.getByRole("button", { name: "Review booking" }));
+
+    expect(
+      await screen.findByText("Enter a recipient name using 2–120 characters."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Enter a valid Sri Lankan mobile number, e.g. 0771234567.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Enter a delivery address using 5–300 characters."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Review booking" }),
+    ).not.toBeInTheDocument();
+    expect(createParcel).not.toHaveBeenCalled();
   });
 
   it("retains entered details when moving between steps", async () => {
@@ -281,6 +339,33 @@ describe("customer parcel booking wizard", () => {
     expect(sent).not.toHaveProperty("preferredPickupDate");
   });
 
+  it("shows an invalid declared-value message beside its field", async () => {
+    page();
+    const user = userEvent.setup();
+    await completeParcelDetails(user);
+    await user.click(
+      screen.getByRole("button", { name: "Continue to recipient" }),
+    );
+    await user.type(screen.getByLabelText("Recipient name"), "Receiver Name");
+    await user.type(screen.getByLabelText("Recipient phone"), "0771234567");
+    await user.type(
+      screen.getByLabelText("Delivery address"),
+      "12 Main Street, Kandy",
+    );
+    await user.type(screen.getByLabelText("Declared value (LKR)"), "2500.999");
+    await user.click(screen.getByRole("button", { name: "Review booking" }));
+
+    expect(
+      await screen.findByText(
+        "Enter the declared value in rupees, such as 2500 or 2500.50.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Declared value (LKR)"),
+    ).toHaveAttribute("aria-invalid", "true");
+    expect(createParcel).not.toHaveBeenCalled();
+  });
+
   it("refuses a partial pickup before calling the API", async () => {
     page();
     const user = userEvent.setup();
@@ -301,7 +386,9 @@ describe("customer parcel booking wizard", () => {
     await user.click(screen.getByRole("button", { name: "Review booking" }));
 
     expect(
-      await screen.findByText(/pickup address, contact name and contact phone/i),
+      await screen.findByText(
+        /complete all pickup details or leave all three blank/i,
+      ),
     ).toBeInTheDocument();
     expect(createParcel).not.toHaveBeenCalled();
   });

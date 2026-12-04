@@ -150,7 +150,27 @@ export async function resendVerification(email: string) {
     );
   });
 }
-export const bearer = async () => current ?? refreshSession();
+/**
+ * True when the access token's own `exp` claim is within `skewMs` of now. A token that cannot
+ * be decoded is left for the server to judge, so this never refreshes on a guess.
+ */
+function expiresSoon(token: string, skewMs = 30_000) {
+  try {
+    const payload = token.split(".")[1] ?? "";
+    const claims = JSON.parse(
+      atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
+    ) as { exp?: unknown };
+    return (
+      typeof claims.exp === "number" && claims.exp * 1000 - Date.now() < skewMs
+    );
+  } catch {
+    return false;
+  }
+}
+// Staff screens (dispatcher, courier, webhook admin) call this directly and never retry a
+// 401, so a cached token must be renewed here once it is about to expire (15-minute TTL).
+export const bearer = async () =>
+  current && !expiresSoon(current.accessToken) ? current : refreshSession();
 export async function realtimeAccessToken() {
   return (await bearer()).accessToken;
 }

@@ -1,0 +1,182 @@
+# Production overrides for one VPS. Use with compose.yaml and .env.production.
+# TLS terminates at the host Caddy proxy; internal service traffic stays on Compose networking.
+x-production-worker-env: &production-worker-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://swiftdrop:${SD_POSTGRES_PASSWORD:?Set SD_POSTGRES_PASSWORD}@postgres:5432/swiftdrop
+  RABBITMQ_URL: amqp://${SD_RABBITMQ_USER:?Set SD_RABBITMQ_USER}:${SD_RABBITMQ_PASSWORD:?Set SD_RABBITMQ_PASSWORD}@rabbitmq:5672
+
+x-production-core-env: &production-core-env
+  NODE_ENV: production
+  HOST: 0.0.0.0
+  INTERNAL_HOST: 0.0.0.0
+  PORT: 3000
+  INTERNAL_PORT: 3001
+  TRUST_PROXY: 1
+  APP_ORIGIN: ${SD_APP_ORIGIN:?Set SD_APP_ORIGIN to your HTTPS origin}
+  API_ISSUER: ${SD_APP_ORIGIN:?Set SD_APP_ORIGIN to your HTTPS origin}
+  HUMAN_AUDIENCE: swiftdrop-web
+  SERVICE_ISSUER: https://core-api:3001
+  DATABASE_URL: postgresql://swiftdrop:${SD_POSTGRES_PASSWORD:?Set SD_POSTGRES_PASSWORD}@postgres:5432/swiftdrop
+  REDIS_URL: redis://:${SD_REDIS_PASSWORD:?Set SD_REDIS_PASSWORD}@redis:6379
+  RABBITMQ_URL: amqp://${SD_RABBITMQ_USER:?Set SD_RABBITMQ_USER}:${SD_RABBITMQ_PASSWORD:?Set SD_RABBITMQ_PASSWORD}@rabbitmq:5672
+  SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST to your SMTP server}
+  SMTP_PORT: ${SMTP_PORT:?Set SMTP_PORT}
+  SMTP_SECURE: ${SMTP_SECURE:?Set SMTP_SECURE to true or false}
+  SMTP_USER: ${SMTP_USER:?Set SMTP_USER}
+  SMTP_PASS: ${SMTP_PASS:?Set SMTP_PASS}
+  AUTH_EMAIL_FROM: ${EMAIL_FROM:?Set EMAIL_FROM to an authorized sender}
+  MINIO_ENDPOINT: http://minio:9000
+  MINIO_PUBLIC_ENDPOINT: ${SD_MINIO_PUBLIC_ENDPOINT:?Set SD_MINIO_PUBLIC_ENDPOINT to the public HTTPS MinIO endpoint}
+  MINIO_ACCESS_KEY: ${SD_MINIO_ACCESS_KEY:?Set SD_MINIO_ACCESS_KEY}
+  MINIO_SECRET_KEY: ${SD_MINIO_SECRET_KEY:?Set SD_MINIO_SECRET_KEY}
+  MINIO_BUCKET: swiftdrop-receipts
+  AUTH_PRIVATE_KEY_FILE: /run/swiftdrop/auth/private.pem
+  AUTH_PUBLIC_KEYS_FILE: /run/swiftdrop/auth/public-keys.json
+  AUTH_KEY_ID: ${SD_AUTH_KEY_ID:?Set SD_AUTH_KEY_ID to match public-keys.json}
+  CSRF_SECRET_FILE: /run/swiftdrop/auth/csrf.key
+  RATE_LIMIT_SECRET_FILE: /run/swiftdrop/auth/rate-limit.key
+  OAUTH_TRANSACTION_SECRET_FILE: /run/swiftdrop/auth/oauth.key
+  MFA_SECRET_FILE: /run/swiftdrop/auth/mfa.key
+  MFA_REQUIRED_ROLES: ${SD_MFA_REQUIRED_ROLES:-ADMIN,DISPATCHER}
+  COOKIE_SECURE: "true"
+  GOOGLE_CLIENT_ID: ${SD_GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${SD_GOOGLE_CLIENT_SECRET:-}
+  GOOGLE_CALLBACK_URL: ${SD_GOOGLE_CALLBACK_URL:-}
+  OUTBOX_RELAY_URL: http://outbox-relay:3101
+
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${SD_POSTGRES_PASSWORD:?Set SD_POSTGRES_PASSWORD}
+    restart: unless-stopped
+
+  redis:
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--requirepass",
+        "${SD_REDIS_PASSWORD:?Set SD_REDIS_PASSWORD}",
+      ]
+    environment:
+      REDISCLI_AUTH: ${SD_REDIS_PASSWORD:?Set SD_REDIS_PASSWORD}
+    restart: unless-stopped
+
+  rabbitmq:
+    environment:
+      RABBITMQ_DEFAULT_USER: ${SD_RABBITMQ_USER:?Set SD_RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${SD_RABBITMQ_PASSWORD:?Set SD_RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    restart: unless-stopped
+
+  minio:
+    environment:
+      MINIO_ROOT_USER: ${SD_MINIO_ACCESS_KEY:?Set SD_MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${SD_MINIO_SECRET_KEY:?Set SD_MINIO_SECRET_KEY}
+    ports:
+      - "127.0.0.1:9002:9000"
+    restart: unless-stopped
+
+  init-secrets:
+    command:
+      - sh
+      - -ec
+      - |
+        for key in private.pem public-keys.json csrf.key rate-limit.key oauth.key mfa.key; do
+          test -s "/run/swiftdrop/auth/$$key" || {
+            echo "Missing production auth file: $$key" >&2
+            exit 1
+          }
+        done
+        echo "Production auth files are present."
+    environment:
+      NODE_ENV: production
+      AUTH_KEY_ID: ${SD_AUTH_KEY_ID:?Set SD_AUTH_KEY_ID}
+    volumes:
+      - ${SD_AUTH_SECRETS_DIR:?Set SD_AUTH_SECRETS_DIR}:/run/swiftdrop/auth:ro
+    restart: "no"
+
+  migrate:
+    environment:
+      DATABASE_URL: postgresql://swiftdrop:${SD_POSTGRES_PASSWORD:?Set SD_POSTGRES_PASSWORD}@postgres:5432/swiftdrop
+
+  seed:
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://swiftdrop:${SD_POSTGRES_PASSWORD:?Set SD_POSTGRES_PASSWORD}@localhost:5432/swiftdrop
+
+  provision-notification-svc:
+    environment: *production-core-env
+    volumes:
+      - ${SD_AUTH_SECRETS_DIR:?Set SD_AUTH_SECRETS_DIR}:/run/swiftdrop/auth:ro
+      - service-keys:/app/.local/services
+    restart: "no"
+
+  provision-webhook-svc:
+    environment: *production-core-env
+    volumes:
+      - ${SD_AUTH_SECRETS_DIR:?Set SD_AUTH_SECRETS_DIR}:/run/swiftdrop/auth:ro
+      - service-keys:/app/.local/services
+    restart: "no"
+
+  core-api:
+    environment: *production-core-env
+    volumes:
+      - ${SD_AUTH_SECRETS_DIR:?Set SD_AUTH_SECRETS_DIR}:/run/swiftdrop/auth:ro
+    restart: unless-stopped
+
+  outbox-relay:
+    environment:
+      <<: *production-worker-env
+      OUTBOX_RELAY_PORT: 3101
+    restart: unless-stopped
+
+  webhook-svc:
+    environment:
+      <<: *production-worker-env
+      WEBHOOK_SVC_PORT: 3102
+      CORE_INTERNAL_URL: http://core-api:3001
+      WEBHOOK_SIGNER_FILE: /app/.local/services/webhook-svc/signer.json
+    restart: unless-stopped
+
+  notification-svc:
+    environment:
+      <<: *production-worker-env
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST to your SMTP server}
+      SMTP_PORT: ${SMTP_PORT:?Set SMTP_PORT}
+      SMTP_SECURE: ${SMTP_SECURE:?Set SMTP_SECURE to true or false}
+      SMTP_USER: ${SMTP_USER:?Set SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS:?Set SMTP_PASS}
+      APP_ORIGIN: ${SD_APP_ORIGIN:?Set SD_APP_ORIGIN}
+      NOTIFICATION_HOST: 0.0.0.0
+      NOTIFICATION_SVC_PORT: 3103
+      NOTIFICATION_FROM: ${EMAIL_FROM:?Set EMAIL_FROM to an authorized sender}
+      CORE_INTERNAL_URL: http://core-api:3001
+      NOTIFICATION_SIGNER_FILE: /app/.local/services/notification-svc/signer.json
+    restart: unless-stopped
+
+  ai-assistant:
+    environment:
+      CORE_API_URL: http://core-api:3000
+      AI_ASSISTANT_PORT: 5000
+      HOST: 0.0.0.0
+    restart: unless-stopped
+
+  web:
+    restart: unless-stopped
+
+  nginx:
+    environment:
+      ENABLE_TLS: "false"
+    ports:
+      - "127.0.0.1:${SD_HTTP_PORT:-8080}:80"
+      - "127.0.0.1:${SD_HTTPS_PORT:-8443}:443"
+    restart: unless-stopped
+
+  mailpit:
+    restart: unless-stopped
+
+volumes:
+  rabbitmq-data:

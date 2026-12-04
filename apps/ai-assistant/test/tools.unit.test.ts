@@ -38,7 +38,7 @@ const payload = (result: unknown) =>
     ((result as { content: Array<{ text: string }> }).content[0] as { text: string }).text,
   );
 
-describe("ai-assistant MCP tools (claude.md, AI assistant)", () => {
+describe("ai-assistant MCP tools (PROJECT_RULES.md, AI assistant)", () => {
   it("exposes exactly the four read-only tools and nothing that writes", async () => {
     const { server } = harness({});
     const client = await connect(server);

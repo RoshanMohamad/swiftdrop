@@ -97,7 +97,7 @@ export class PricingService {
 
   /**
    * Read-only fee estimate: same route lookup and strategy as createQuote, but nothing is stored.
-   * Backs GET /quotes/estimate so the AI assistant can quote through the REST API (claude.md).
+   * Backs GET /quotes/estimate so the AI assistant can quote through the REST API (PROJECT_RULES.md).
    */
   async estimate(input: QuoteInput) {
     const { origin, destination, feeCents } = await this.priceRoute(input);

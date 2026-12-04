@@ -28,23 +28,31 @@ type ReceiptParcel = Prisma.ParcelGetPayload<{ include: typeof receiptInclude }>
 
 export class ReceiptService {
   private readonly storage: Client;
+  private readonly downloadSigner: Client;
 
   constructor(
     private readonly db: Database,
     private readonly config: Config,
   ) {
-    const endpoint = new URL(config.MINIO_ENDPOINT);
-    this.storage = new Client({
-      endPoint: endpoint.hostname,
-      port: endpoint.port
-        ? Number(endpoint.port)
-        : endpoint.protocol === "https:"
-          ? 443
-          : 80,
-      useSSL: endpoint.protocol === "https:",
-      accessKey: config.MINIO_ACCESS_KEY,
-      secretKey: config.MINIO_SECRET_KEY,
-    });
+    const createClient = (endpointUrl: string) => {
+      const endpoint = new URL(endpointUrl);
+      return new Client({
+        endPoint: endpoint.hostname,
+        port: endpoint.port
+          ? Number(endpoint.port)
+          : endpoint.protocol === "https:"
+            ? 443
+            : 80,
+        useSSL: endpoint.protocol === "https:",
+        accessKey: config.MINIO_ACCESS_KEY,
+        secretKey: config.MINIO_SECRET_KEY,
+        region: "us-east-1",
+      });
+    };
+    this.storage = createClient(config.MINIO_ENDPOINT);
+    this.downloadSigner = createClient(
+      config.MINIO_PUBLIC_ENDPOINT ?? config.MINIO_ENDPOINT,
+    );
   }
 
   /**
@@ -118,10 +126,14 @@ export class ReceiptService {
       });
     if (!receipt)
       throw new HttpError(503, "RECEIPT_UNAVAILABLE", "The receipt is not available yet.");
-    const downloadUrl = await this.storage.presignedGetObject(
+    const downloadUrl = await this.downloadSigner.presignedGetObject(
       this.config.MINIO_BUCKET,
       receipt.objectKey,
       linkLifetimeSeconds,
+      {
+        "response-content-disposition": `attachment; filename="${receipt.reference}.pdf"`,
+        "response-content-type": "application/pdf",
+      },
     );
     return {
       receiptReference: receipt.reference,

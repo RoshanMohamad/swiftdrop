@@ -3,7 +3,7 @@ import { PassThrough, Writable } from "node:stream";
 import type { ReadStream, WriteStream } from "node:tty";
 import { readAdminInput } from "../src/modules/users/admin-prompt.js";
 
-const secret = "Unique operator passphrase!";
+const secret = "O7!pR2#x";
 function terminal(answers: string[], onPrompt?: (label: string) => void) {
   const input = Object.assign(new PassThrough(), {
     isTTY: true,
@@ -88,7 +88,7 @@ describe("operator admin prompt", () => {
       "short",
     ]);
     await expect(readAdminInput(tty.input, tty.output)).rejects.toThrow(
-      "Use at least 15 characters",
+      "Use at least 8 characters",
     );
     expect(tty.captured()).not.toContain("short");
   });

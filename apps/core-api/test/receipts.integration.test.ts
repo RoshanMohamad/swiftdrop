@@ -40,6 +40,7 @@ let minio: StartedTestContainer;
 let db: Database;
 let receipts: ReceiptService;
 let storage: Client;
+let minioEndpoint: string;
 let counter = 0;
 
 const migrate = (url: string) =>
@@ -82,9 +83,9 @@ beforeAll(async () => {
   db = createDatabase(url);
   for (const role of ["CUSTOMER", "MERCHANT", "COURIER", "DISPATCHER", "ADMIN"] as const)
     await db.role.upsert({ where: { id: role }, update: {}, create: { id: role } });
-  const endpoint = `http://${minio.getHost()}:${minio.getMappedPort(9000)}`;
+  minioEndpoint = `http://${minio.getHost()}:${minio.getMappedPort(9000)}`;
   receipts = new ReceiptService(db, {
-    MINIO_ENDPOINT: endpoint,
+    MINIO_ENDPOINT: minioEndpoint,
     MINIO_ACCESS_KEY: ACCESS,
     MINIO_SECRET_KEY: SECRET,
     MINIO_BUCKET: BUCKET,
@@ -263,6 +264,28 @@ describe("delivery receipts against live MinIO and PostgreSQL", () => {
     // The object itself is private: no signature, no access.
     const bare = await fetch(link.downloadUrl.split("?")[0]!);
     expect(bare.status).toBe(403);
+  });
+
+  it("signs browser downloads with the public endpoint and attachment headers", async () => {
+    const parcel = await newParcel("DELIVERED");
+    const receipt = await receipts.generateForDelivered(parcel.id);
+    const publicSigner = new ReceiptService(db, {
+      MINIO_ENDPOINT: minioEndpoint,
+      MINIO_PUBLIC_ENDPOINT: "https://minio.swiftdrop.automobiles.live",
+      MINIO_ACCESS_KEY: ACCESS,
+      MINIO_SECRET_KEY: SECRET,
+      MINIO_BUCKET: BUCKET,
+    } as Config);
+
+    const link = await publicSigner.getDownloadUrl(ownerId, parcel.id);
+    const url = new URL(link.downloadUrl);
+    expect(url.origin).toBe("https://minio.swiftdrop.automobiles.live");
+    expect(url.searchParams.get("response-content-disposition")).toBe(
+      `attachment; filename="${receipt!.reference}.pdf"`,
+    );
+    expect(url.searchParams.get("response-content-type")).toBe(
+      "application/pdf",
+    );
   });
 
   it("hides another customer's receipt behind 404 and refuses undelivered parcels with 409", async () => {

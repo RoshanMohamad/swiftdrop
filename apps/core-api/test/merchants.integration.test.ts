@@ -32,7 +32,7 @@ import { HttpError } from "../src/shared/problem.js";
 const root = resolve(import.meta.dirname, "../../..");
 jest.setTimeout(60_000);
 const WEBHOOK_ROOT = "test-webhook-secret-root";
-const PASSWORD = "Local demo passphrase 2026!";
+const PASSWORD = "V7!aQ9#z";
 
 let container: StartedTestContainer;
 let db: Database;
@@ -186,7 +186,7 @@ describe("registration and review", () => {
     const again = await service.register({
       ...registration("a"),
       businessName: "Hijack",
-      password: "A different long passphrase 2026!",
+      password: "T4!mQ8#y",
     } as never);
     expect(again.message).toMatch(/pending review/);
     const after = await db.user.findUniqueOrThrow({
