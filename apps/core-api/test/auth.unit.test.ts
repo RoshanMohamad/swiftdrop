@@ -52,10 +52,12 @@ describe("shared policy", () => {
     expect(passwordSchema.safeParse("short").success).toBe(false);
     expect(passwordSchema.safeParse("W6!lQ8#x").success).toBe(true);
     expect(passwordSchema.safeParse("M3!qR7#vT2@a").success).toBe(true);
-    expect(passwordSchema.safeParse("M3!qR7#vT2@ab").success).toBe(false);
+    // No upper character limit: passwords longer than 12 characters are allowed.
+    expect(passwordSchema.safeParse("M3!qR7#vT2@ab").success).toBe(true);
     expect(passwordSchema.safeParse("password").success).toBe(false);
-    expect(passwordSchema.safeParse("😀".repeat(12)).success).toBe(true);
-    expect(passwordSchema.safeParse("😀".repeat(13)).success).toBe(false);
+    // The only length ceiling is 72 UTF-8 bytes (bcrypt): 18 emoji = 72 bytes, 19 = 76.
+    expect(passwordSchema.safeParse("😀".repeat(18)).success).toBe(true);
+    expect(passwordSchema.safeParse("😀".repeat(19)).success).toBe(false);
   });
   it("admin inherits dispatcher while dispatcher cannot enter admin", () => {
     const outcomes: unknown[] = [];
