@@ -197,7 +197,7 @@ export function AuthForm({ registering = false }: { registering?: boolean }) {
           visible ? "text" : "password",
           registering ? "new-password" : "current-password",
           registering
-            ? "At least 15 characters; at most 72 UTF-8 bytes. Spaces and paste are welcome."
+            ? "Use 8 to 12 characters and avoid common passwords. Spaces and paste are welcome."
             : undefined,
         )}
         <button

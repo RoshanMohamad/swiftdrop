@@ -43,7 +43,7 @@ const runPnpm = (
         options,
       )
     : execFileSync("pnpm", args, options);
-const password = "Integration test passphrase!";
+const password = "V7!aQ9#z";
 const input = {
   email: "customer@example.test",
   fullName: "Example Customer",
@@ -820,7 +820,7 @@ describe("customer HTTP boundary", () => {
     });
     const response = await post(request.agent(api.app), "register", {
       ...input,
-      password: "a different passphrase!",
+      password: "T4!mQ8#y",
     });
     expect(response.status).toBe(202);
     expect(
@@ -2433,7 +2433,7 @@ describe("M01 account administration", () => {
     await createAdmin(db, {
       ...adminInput,
       fullName: "Replacement Name",
-      password: "Different bootstrap password!",
+      password: "D4!fP7#u",
     });
     expect(
       await db.user.findUniqueOrThrow({ where: { id: account.id } }),
@@ -2478,7 +2478,7 @@ describe("password recovery (auth plan 4.5)", () => {
     db.passwordResetToken.updateMany({
       data: { createdAt: new Date(Date.now() - 120_000) },
     });
-  const NEW_PASSWORD = "A brand new passphrase 2026!";
+  const NEW_PASSWORD = "R8!mT4#v";
 
   it("accepts every address the same way and sends a link only to an active password account", async () => {
     await user();
@@ -2678,7 +2678,7 @@ describe("password recovery (auth plan 4.5)", () => {
     await forgot(request.agent(api.app), input.email);
     const token = tokenOf(resetLinks[0]!);
     const results = await Promise.all(
-      ["First concurrent passphrase 1!", "Second concurrent passphrase 2!"].map((p) =>
+      ["C7!nB4#x", "H5@qL2!w"].map((p) =>
         post(request.agent(api.app), "reset-password", { token, password: p }),
       ),
     );
@@ -2722,7 +2722,7 @@ describe("password recovery (auth plan 4.5)", () => {
 });
 
 describe("change password and session management (auth plan 4.3)", () => {
-  const NEW_PASSWORD = "Changed passphrase for tests 1!";
+  const NEW_PASSWORD = "S5@dK2!q";
   async function signIn() {
     const agent = request.agent(api.app);
     const res = await post(agent, "login", { email: input.email, password });
@@ -2824,7 +2824,7 @@ describe("change password and session management (auth plan 4.3)", () => {
     });
     const res = await post(request.agent(api.app), "reset-password", {
       token: link.split("#token=")[1]!,
-      password: "Another passphrase for tests 3!",
+      password: "A6!rN3#p",
     });
     expect(res.status).toBe(400);
   });
@@ -3003,7 +3003,7 @@ describe("change password and session management (auth plan 4.3)", () => {
 // Audit trail, recent-authentication and the second factor (auth plan 4.7, section 6)
 // ---------------------------------------------------------------------------------------------
 describe("audit trail, recent authentication and MFA", () => {
-  const NEW_PASSWORD = "Another long test passphrase 9!";
+  const NEW_PASSWORD = "G9#pW3!x";
   const bearerHeader = (token: string) => ({ Authorization: `Bearer ${token}` });
   const secretsSeen = [password, NEW_PASSWORD, "wrong-password-entirely"];
 

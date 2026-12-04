@@ -129,8 +129,9 @@ export function ResetPassword() {
     <section className="auth-panel" aria-labelledby="reset-title">
       <span className="eyebrow">Account recovery</span>
       <h1 id="reset-title">Choose a new password.</h1>
-      <p className="muted">
-        Use at least 15 characters. Resetting signs you out of every device.
+      <p id="reset-password-hint" className="muted">
+        Use 8 to 12 characters and avoid common passwords. Resetting signs you
+        out of every device.
       </p>
       {!complete && token && (
         <form onSubmit={submit} noValidate>
@@ -140,6 +141,7 @@ export function ResetPassword() {
             type="password"
             autoComplete="new-password"
             required
+            aria-describedby="reset-password-hint"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />

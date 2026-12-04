@@ -686,7 +686,7 @@ describe("courier invitation activation (C-04 / X-15)", () => {
     });
     await new UsersService(db, "http://localhost:5173").accept(
       raw,
-      "A sufficiently long private passphrase 2026",
+      "C0urier!42",
     );
     expect(
       (await db.user.findUniqueOrThrow({ where: { id: invited.id } })).status,

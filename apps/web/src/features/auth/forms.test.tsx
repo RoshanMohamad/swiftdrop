@@ -44,7 +44,7 @@ async function fill() {
   );
   await user.type(
     screen.getByLabelText("Password", { exact: true }),
-    "A unique delivery passphrase!",
+    "V7!aQ9#z",
   );
   return user;
 }
@@ -68,6 +68,19 @@ describe("authentication forms", () => {
     expect(screen.getByText("Passwords do not match.")).toBeInTheDocument();
     expect(register).not.toHaveBeenCalled();
   });
+  it("rejects new passwords longer than 12 characters", async () => {
+    page(true);
+    const user = await fill();
+    const password = "M3!qR7#vT2@ab";
+    await user.clear(screen.getByLabelText("Password", { exact: true }));
+    await user.type(screen.getByLabelText("Password", { exact: true }), password);
+    await user.type(screen.getByLabelText("Confirm password"), password);
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    expect(
+      await screen.findByText("Use no more than 12 characters."),
+    ).toBeInTheDocument();
+    expect(register).not.toHaveBeenCalled();
+  });
   it("prevents duplicate submissions and clears secrets on accepted signup", async () => {
     let complete!: (value: { message: string }) => void;
     vi.mocked(register).mockReturnValue(
@@ -79,7 +92,7 @@ describe("authentication forms", () => {
     const user = await fill();
     await user.type(
       screen.getByLabelText("Confirm password"),
-      "A unique delivery passphrase!",
+      "V7!aQ9#z",
     );
     await user.click(screen.getByRole("button", { name: "Create account" }));
     expect(screen.getByRole("button", { name: /Please wait/ })).toBeDisabled();
@@ -98,7 +111,7 @@ describe("authentication forms", () => {
     );
     await user.type(
       screen.getByLabelText("Password", { exact: true }),
-      "A unique delivery passphrase!",
+      "V7!aQ9#z",
     );
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     await screen.findByText(/Cannot reach SwiftDrop/);

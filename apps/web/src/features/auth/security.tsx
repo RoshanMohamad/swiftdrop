@@ -70,11 +70,15 @@ export function ChangePasswordForm({ onChanged }: { onChanged: () => void }) {
         onChange={(event) => setCurrentPassword(event.target.value)}
       />
       <label htmlFor="new-password">New password</label>
+      <p id="new-password-hint" className="muted">
+        Use 8 to 12 characters and avoid common passwords.
+      </p>
       <input
         id="new-password"
         type="password"
         autoComplete="new-password"
         required
+        aria-describedby="new-password-hint"
         value={newPassword}
         onChange={(event) => setNewPassword(event.target.value)}
       />
