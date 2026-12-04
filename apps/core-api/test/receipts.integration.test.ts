@@ -85,7 +85,6 @@ beforeAll(async () => {
   const endpoint = `http://${minio.getHost()}:${minio.getMappedPort(9000)}`;
   receipts = new ReceiptService(db, {
     MINIO_ENDPOINT: endpoint,
-    MINIO_PUBLIC_ENDPOINT: `http://localhost:${minio.getMappedPort(9000)}`,
     MINIO_ACCESS_KEY: ACCESS,
     MINIO_SECRET_KEY: SECRET,
     MINIO_BUCKET: BUCKET,
@@ -254,15 +253,11 @@ describe("delivery receipts against live MinIO and PostgreSQL", () => {
     await receipts.generateForDelivered(parcel.id);
     const link = await receipts.getDownloadUrl(ownerId, parcel.id);
     expect(link.receiptReference).toBe(`SDR-${parcel.trackingNumber}`);
-    const downloadUrl = new URL(link.downloadUrl);
-    expect(downloadUrl.hostname).toBe("localhost");
-    expect(downloadUrl.searchParams.get("X-Amz-Expires")).toBe("300");
-    expect(downloadUrl.searchParams.get("response-content-disposition")).toBe(
-      `attachment; filename="${link.receiptReference}.pdf"`,
+    expect(new URL(link.downloadUrl).searchParams.get("X-Amz-Expires")).toBe(
+      "300",
     );
     const response = await fetch(link.downloadUrl);
     expect(response.status).toBe(200);
-    expect(response.headers.get("content-disposition")).toContain("attachment");
     const body = Buffer.from(await response.arrayBuffer());
     expect(body.subarray(0, 5).toString("latin1")).toBe("%PDF-");
     // The object itself is private: no signature, no access.

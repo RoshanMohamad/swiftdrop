@@ -37,22 +37,6 @@ export function loadConfig() {
       SERVICE_ISSUER: z.url().default("http://127.0.0.1:3001"),
       DATABASE_URL: z.url(),
       MINIO_ENDPOINT: z.url().default("http://localhost:9000"),
-      MINIO_PUBLIC_ENDPOINT: z.preprocess(
-        (value) => (value === "" ? undefined : value),
-        z
-          .url()
-          .refine((value) => {
-            const endpoint = new URL(value);
-            return (
-              endpoint.pathname === "/" &&
-              !endpoint.search &&
-              !endpoint.hash &&
-              !endpoint.username &&
-              !endpoint.password
-            );
-          }, "MINIO_PUBLIC_ENDPOINT must be an origin without credentials, path, or query.")
-          .optional(),
-      ),
       MINIO_ACCESS_KEY: z.string().min(1).default("swiftdrop"),
       MINIO_SECRET_KEY: z.string().min(1).default("local-development-only"),
       MINIO_BUCKET: z
@@ -192,23 +176,6 @@ export function loadConfig() {
         context.addIssue({
           code: "custom",
           message: "Google callback URL must use the auth callback path.",
-        });
-      if (value.NODE_ENV === "production" && !value.MINIO_PUBLIC_ENDPOINT)
-        context.addIssue({
-          code: "custom",
-          path: ["MINIO_PUBLIC_ENDPOINT"],
-          message:
-            "Production requires a browser-reachable MinIO download endpoint.",
-        });
-      if (
-        value.NODE_ENV === "production" &&
-        value.MINIO_PUBLIC_ENDPOINT &&
-        new URL(value.MINIO_PUBLIC_ENDPOINT).protocol !== "https:"
-      )
-        context.addIssue({
-          code: "custom",
-          path: ["MINIO_PUBLIC_ENDPOINT"],
-          message: "Production MinIO download links must use HTTPS.",
         });
     })
     .parse(process.env);
