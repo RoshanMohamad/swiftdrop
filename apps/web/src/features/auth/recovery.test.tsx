@@ -100,12 +100,12 @@ describe("reset password", () => {
     await user.type(screen.getByLabelText("Confirm password"), "short");
     await user.click(screen.getByRole("button", { name: "Set password" }));
     expect(
-      await screen.findByText("Use at least 15 characters."),
+      await screen.findByText("Use at least 8 characters."),
     ).toBeInTheDocument();
     await user.clear(screen.getByLabelText("Password"));
     await user.clear(screen.getByLabelText("Confirm password"));
-    await user.type(screen.getByLabelText("Password"), "A unique new passphrase!");
-    await user.type(screen.getByLabelText("Confirm password"), "A different passphrase!");
+    await user.type(screen.getByLabelText("Password"), "N7@pL5!x");
+    await user.type(screen.getByLabelText("Confirm password"), "D3!fR6#z");
     await user.click(screen.getByRole("button", { name: "Set password" }));
     expect(await screen.findByText("Passwords do not match.")).toBeInTheDocument();
     expect(resetPassword).not.toHaveBeenCalled();
@@ -117,17 +117,17 @@ describe("reset password", () => {
     });
     open();
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Password"), "A unique new passphrase!");
+    await user.type(screen.getByLabelText("Password"), "N7@pL5!x");
     await user.type(
       screen.getByLabelText("Confirm password"),
-      "A unique new passphrase!",
+      "N7@pL5!x",
     );
     await user.click(screen.getByRole("button", { name: "Set password" }));
     expect(
       await screen.findByText(/Your password was changed/),
     ).toBeInTheDocument();
     expect(resetPassword).toHaveBeenCalledTimes(1);
-    expect(resetPassword).toHaveBeenCalledWith(TOKEN, "A unique new passphrase!");
+    expect(resetPassword).toHaveBeenCalledWith(TOKEN, "N7@pL5!x");
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Go to sign in/ })).toHaveAttribute(
       "href",
@@ -141,10 +141,10 @@ describe("reset password", () => {
     );
     open();
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Password"), "A unique new passphrase!");
+    await user.type(screen.getByLabelText("Password"), "N7@pL5!x");
     await user.type(
       screen.getByLabelText("Confirm password"),
-      "A unique new passphrase!",
+      "N7@pL5!x",
     );
     await user.click(screen.getByRole("button", { name: "Set password" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(

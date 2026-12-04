@@ -45,6 +45,9 @@ beforeEach(() => {
 describe("change password", () => {
   async function fill(current: string, next: string, confirm = next) {
     const user = userEvent.setup();
+    await user.clear(screen.getByLabelText("Current password"));
+    await user.clear(screen.getByLabelText("New password"));
+    await user.clear(screen.getByLabelText("Confirm new password"));
     await user.type(screen.getByLabelText("Current password"), current);
     await user.type(screen.getByLabelText("New password"), next);
     await user.type(screen.getByLabelText("Confirm new password"), confirm);
@@ -55,11 +58,11 @@ describe("change password", () => {
     vi.mocked(changePassword).mockResolvedValue(session as never);
     const onChanged = vi.fn();
     render(<ChangePasswordForm onChanged={onChanged} />);
-    await fill("the old passphrase", "A brand new passphrase 1!");
+    await fill("the old passphrase", "C0urier!42");
     expect(await screen.findByText(/Password changed/)).toBeInTheDocument();
     expect(changePassword).toHaveBeenCalledWith(
       "the old passphrase",
-      "A brand new passphrase 1!",
+      "C0urier!42",
     );
     expect(accept).toHaveBeenCalledWith(session);
     expect(onChanged).toHaveBeenCalledTimes(1);
@@ -70,8 +73,8 @@ describe("change password", () => {
   it("validates before calling the API", async () => {
     render(<ChangePasswordForm onChanged={vi.fn()} />);
     await fill("the old passphrase", "short");
-    expect(await screen.findByText("Use at least 15 characters.")).toBeInTheDocument();
-    await fill("the old passphrase", "A brand new passphrase 1!", "A different one 2!!!");
+    expect(await screen.findByText("Use at least 8 characters.")).toBeInTheDocument();
+    await fill("the old passphrase", "C0urier!42", "M0on!Path7");
     expect(await screen.findByText("The new passwords do not match.")).toBeInTheDocument();
     expect(changePassword).not.toHaveBeenCalled();
     expect(accept).not.toHaveBeenCalled();
@@ -82,7 +85,7 @@ describe("change password", () => {
       new Error("The current password is incorrect."),
     );
     render(<ChangePasswordForm onChanged={vi.fn()} />);
-    await fill("a wrong passphrase", "A brand new passphrase 1!");
+    await fill("a wrong passphrase", "C0urier!42");
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "The current password is incorrect.",
     );

@@ -31,7 +31,8 @@ export function protectMutations(config: Config): RequestHandler {
       return next(
         new HttpError(403, "ORIGIN", "Request origin is not allowed."),
       );
-    if (!req.is("application/json"))
+    // A DELETE carries no body, so only a request that sends one must declare JSON.
+    if (req.method !== "DELETE" && !req.is("application/json"))
       return next(new HttpError(415, "CONTENT_TYPE", "Send application/json."));
     protection(req, res, next);
   };
